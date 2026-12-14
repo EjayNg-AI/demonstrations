@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>Kinetic Lab · Spinning walls</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M29 12V24L16 31 3 24V8L16 1 24 5M23 13V20L16 24 9 20V12L16 8' fill='none' stroke='%235ae2bf' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 38" aria-hidden="true"><path d="M32 15v12L18 35 4 27V11l14-8 8 4M25 16v7l-7 4-7-4v-8l7-4 3 1.7"/><circle cx="31.5" cy="10" r="2.8" fill="currentColor" stroke="none"/></svg>Kinetic <span>Lab</span></div>
+  <nav id="modes" aria-label="Experiments"></nav>
+  <div class="tools">
+    <button id="sound" data-icon="mute" title="Impact sounds" aria-label="Impact sounds" aria-pressed="false"></button>
+    <button id="help" data-icon="help" title="Field guide (?)" aria-label="Field guide"></button>
+    <div class="anchor">
+      <button id="export" data-icon="download" aria-haspopup="true" aria-expanded="false" aria-label="Export"><span>Export</span></button>
+      <div id="menu" hidden>
+        <button id="png" data-icon="image">Save print · PNG</button>
+        <button id="csv" data-icon="table">Trial data · CSV</button>
+        <button id="link" data-icon="link">Copy trial link</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Simulation">
+    <div class="topbar">
+      <div class="run"><span id="state">Playing</span><span class="divider"></span><label for="seed">Seed</label><input id="seed" type="number" value="42" min="1" max="99999" step="1" aria-label="Launch seed"><button id="shuffle" data-icon="dice" title="New launch" aria-label="Shuffle seed"></button></div>
+      <div class="tools">
+        <button id="pin" data-icon="pin" title="Keep this run on the graph" aria-pressed="false"><span>Pin run</span></button>
+        <button id="focus" data-icon="expand" title="Focus view (F)" aria-label="Focus view" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div id="viewport"><canvas id="scene" aria-label="Balls in rotating polygon walls. Click to pause or resume."></canvas></div>
+    <div id="legend"></div>
+    <div id="transport">
+      <button id="restart" data-icon="restart" title="Replay from start (R)" aria-label="Replay from start"></button>
+      <button id="play" data-icon="pause" aria-label="Pause" title="Pause (Space)"></button>
+      <button id="step" data-icon="step" title="Step forward (.)" aria-label="Step forward"></button>
+      <span id="time">0.00 s</span>
+      <input type="range" min="0" max="900" step="1" value="0" id="scrub" aria-label="Seek through trial">
+      <span class="end">15 s</span>
+      <button id="loop" data-icon="loop" title="Repeat trial" aria-pressed="true" aria-label="Repeat trial"></button>
+      <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+  </section>
+  <aside>
+    <div id="intro">
+      <div class="kicker"><span id="index"></span><button id="about" aria-label="Experiment notes" data-icon="book" title="Experiment notes">Guide</button></div>
+      <h1 id="title"></h1>
+      <p id="summary"></p>
+    </div>
+    <div id="metrics">
+      <div class="row"><h2 id="metric"></h2><strong id="reading"></strong></div>
+      <div class="chart-area"><div class="scale"><span id="peak"></span><span>0</span></div>
+        <canvas id="chart" aria-label="Measurement over the 15 second trial. Click to seek."></canvas>
+      </div>
+      <div class="axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span></div>
+      <div class="row" id="reference" hidden><span id="refSetup"></span><span id="refValue"></span></div>
+      <div class="details"><div><span id="firstLabel"></span><b id="first"></b></div><div><span id="secondLabel"></span><b id="second"></b></div></div>
+    </div>
+    <div id="parameters">
+      <div class="row"><h2>Setup</h2><button id="reset" data-icon="restart">Reset</button></div>
+      <div id="controls"></div>
+    </div>
+    <div id="tip"><i data-icon="bulb"></i><p id="note"></p></div>
+  </aside>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><span class="kicker">Field guide</span><button id="close" data-icon="close" aria-label="Close"></button></div>
+  <h2 id="guideTitle"></h2><p id="method"></p>
+  <h3>What the trials showed</h3><p id="finding"></p>
+  <section id="gateMap" hidden>
+    <h3>Full clearances in 24 Chrome trials</h3>
+    <p>Choose a cell to load that speed and opening at 15 s with your seed, the original angles and gravity at 6 m/s².</p>
+    <table><thead><tr><th scope="col">Speed</th><th scope="col">1 side out</th><th scope="col">2 out</th><th scope="col">3 out</th></tr></thead>
+      <tbody id="mapBody"></tbody>
+    </table>
+  </section>
+  <h3>Using the lab</h3>
+  <p>Drag the timeline or click the graph to pause. Choose Pin run, then change one setting. The dashed curve shows the previous run at the same time. Changes while playing restart the trial. A trial link restores the active setup and pauses at the selected frame.</p>
+  <p class="caution">Seeds repeat a launch. Different browsers can give different paths after many impacts.</p>
+  <p id="shortcuts"><kbd>Space</kbd> Play <kbd>R</kbd> Replay <kbd>.</kbd> Step <kbd>F</kbd> Focus</p>
+  <button id="next">Next experiment</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="../dist/physics.js"></script>
+<script src="experiments.js"></script>
+<script src="paint.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

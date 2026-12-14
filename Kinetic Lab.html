@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>Kinetic Lab · Spinning walls</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M29 12V24L16 31 3 24V8L16 1 24 5M23 13V20L16 24 9 20V12L16 8' fill='none' stroke='%235ae2bf' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--mint:#6ff3cf;--peach:#ffac69;--line:#ffffff17;--light:#f2f6fa;--muted:#a6b3c1;--mono:Consolas,"SFMono-Regular",monospace;--side:clamp(344px,28vw,430px);--pad:26px;color-scheme:dark;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--light);background:#090e14}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:68px minmax(0,1fr)}
+button,input,select{font:inherit;color:inherit;border:0;background:transparent;padding:0;margin:0;min-width:0}
+button,select,input[type=range],input[type=checkbox]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;color:var(--muted);min-width:34px;height:34px;font-size:.875rem;white-space:nowrap;font-weight:500}
+button:hover,select:hover{background:#ffffff0b;color:var(--light)}
+button[aria-pressed=true]{color:var(--mint)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+header,nav,.brand,.tools,.topbar,.run,#transport,#legend,.kicker,.row,.details,#tip,#state,#legend span{display:flex;align-items:center}
+header{background:#10151c;border-bottom:1px solid var(--line);padding:0 25px;justify-content:space-between;gap:20px;z-index:3}
+.brand{font-size:1.33rem;font-weight:650;letter-spacing:-.85px;gap:5px;white-space:nowrap}
+.brand svg{color:var(--mint);width:32px;height:36px;stroke-width:2.4;margin-right:5px}
+.brand span{font-weight:400;color:var(--mint)}
+nav{gap:6px;height:100%}
+nav button{padding:0 15px;position:relative;border-radius:0;height:100%}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;left:8px;right:8px;height:2px;background:var(--mint)}
+nav button[aria-pressed=true]{background:linear-gradient(transparent 40%,#6ff3cf09)}
+.tools{gap:6px}
+.anchor{position:relative}
+#export,#menu{background:#1c242e;border:1px solid #ffffff1e;border-radius:9px;color:#edf3fa}
+#export{padding:0 13px;margin-left:5px;height:36px}
+#export:hover{background:#27323d}
+#export svg{width:17px}
+#menu{position:absolute;top:44px;right:0;min-width:202px;box-shadow:0 12px 30px #0007;padding:6px}
+#menu button{width:100%;justify-content:flex-start;height:38px;padding:0 10px;color:#e1ebf5}
+#menu svg{color:var(--mint);width:17px;margin-right:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--side);min-height:0}
+#stage{display:grid;grid-template-rows:52px minmax(0,1fr) 36px 88px;position:relative;min-height:0;min-width:0;background:radial-gradient(ellipse at 50% 44%,#111f2b66,transparent 73%),radial-gradient(circle,#a3c8e015 .86px,transparent 1px) center center /22px 22px}
+.topbar,.kicker,.row{justify-content:space-between}
+.topbar{padding:12px 21px 0 27px;font-size:.83rem;color:var(--muted)}
+.run{gap:8px}
+#state{color:#d7dfe9;gap:9px}
+#state:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px #60eac040}
+.paused #state:before{background:var(--peach)}
+.divider{height:14px;width:1px;background:#ffffff24;margin:0 8px}
+#seed{width:5.9ch;color:#e1eaf1;font: .9rem var(--mono);appearance:textfield}
+#seed::-webkit-inner-spin-button,#seed::-webkit-outer-spin-button{appearance:none}
+#shuffle{width:28px;min-width:28px;margin-left:-10px}
+#shuffle svg{width:17px}
+#pin{gap:6px;font-size:.82rem;padding:0 8px}
+#pin svg{width:16px}
+#pin[aria-pressed=true]{color:#cab3ff;background:#baa0ff11}
+#viewport{position:relative;min-height:0}
+#scene{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+#legend{justify-content:center;gap:22px;color:#c2cdda;font-size:.83rem}
+#legend span{gap:8px}
+#legend i{width:10px;height:10px;background:var(--mint);border-radius:50%}
+#legend span+span i{background:var(--peach)}
+#legend .hollow i{border:2px solid var(--peach);background:none}
+#legend .rainbow i{width:22px;height:4px;border-radius:3px;background:linear-gradient(90deg,#78ecff,#a78aff,#ff96b7,#ffd977)}
+#transport{align-self:center;justify-self:center;gap:9px;width:min(640px,calc(100% - 48px));border:1px solid #ffffff21;background:#141c25f5;border-radius:16px;box-shadow:0 8px 26px #0004;padding:9px 12px;margin-bottom:10px;color:var(--muted);font:.84rem var(--mono)}
+#play,#next{color:#06241b;background:var(--mint)}
+#play{min-width:39px;height:39px;border-radius:50%}
+#play svg{width:21px;height:21px;stroke-width:2.3}
+#play:hover,#next:hover{background:#a4ffe4}
+#time,.end{white-space:nowrap}
+#time{width:7ch;flex-shrink:0;text-align:right;color:#e0ecf6}
+#scrub{flex:1;margin:0 5px}
+#rate{appearance:none;padding:6px 9px;background:#26303c;border-radius:7px;color:#f2f6f9;font:.875rem var(--mono);text-align:center}
+aside{overflow:auto;scrollbar-width:thin;scrollbar-color:#384656 transparent;border-left:1px solid var(--line);background:#121922;padding:0 var(--pad) 24px}
+#intro,#metrics,#parameters{padding:23px 0}
+#metrics,#parameters{border-top:1px solid var(--line)}
+.kicker{color:var(--mint);font:600 .72rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.5px}
+#about,#reset{font:500 .81rem/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:0;gap:6px;height:26px;padding:0 5px;margin-right:-5px}
+#about svg,#reset svg{width:15px}
+h1{font-size:1.93rem;letter-spacing:-1.1px;font-weight:600;margin:6px 0 8px;line-height:1.23}
+p{font-size:.91rem;color:#b6c2cf;line-height:1.56}
+h2{font-size:1rem;font-weight:600;letter-spacing:-.27px}
+#reading{font:1.24rem var(--mono);color:var(--mint)}
+#chart{display:block;width:100%;height:88px;margin-top:12px;cursor:crosshair}
+.chart-area{display:grid;grid-template-columns:32px minmax(0,1fr)}
+.axis,.scale{display:flex;justify-content:space-between;color:#93a4b6;font:.74rem var(--mono)}
+.axis{margin:6px 0 0 32px}
+.scale{flex-direction:column;margin-top:12px}
+#reference{margin-top:13px;gap:12px;font-size:.8rem;color:#cdb9fc}
+#refSetup:before{content:"";display:inline-block;vertical-align:middle;width:17px;border-top:2px dashed currentColor;margin-right:7px}
+#refValue{white-space:nowrap;font: .9rem var(--mono)}
+.details{margin-top:19px}
+.details>div{width:50%;display:grid;gap:4px;color:var(--muted);font-size:.83rem}
+.details>div+div{border-left:1px solid var(--line);padding-left:18px}
+b{color:#e3eaf2;font:1.01rem var(--mono)}
+#controls .row{font-size:.875rem;color:#cdd8e2;margin:15px 0 5px}
+output{font:.855rem var(--mono);padding:4px 8px;background:#0c1219;border:1px solid var(--line);border-radius:6px;color:#e9f3fa}
+input[type=range]{display:block;appearance:none;width:100%;height:18px;--track:linear-gradient(90deg,var(--mint) 0 var(--fill,0%),#34414e var(--fill,0%) 100%)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:8px;background:var(--track)}
+input[type=range]::-moz-range-track{height:4px;border-radius:8px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:13px;width:13px;border-radius:50%;background:var(--mint);margin-top:-4.5px;border:0}
+input[type=range]::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:var(--mint);border:0}
+input[type=checkbox]{appearance:none;width:35px;height:20px;border-radius:12px;background:#40505e;padding:3px}
+input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
+input[type=checkbox]:checked{background:var(--mint)}
+input[type=checkbox]:checked:before{margin-left:15px;background:#112820}
+#tip{align-items:flex-start;gap:10px;background:#1c2832;border-radius:10px;padding:13px 14px}
+#tip svg{color:var(--mint);margin-top:2px;width:17px}
+#tip p{font-size:.835rem;color:#c0ccd9}
+dialog{background:#151e28;padding:25px 27px;border-radius:16px;border:1px solid #ffffff20;max-height:90dvh;width:min(92vw,500px);box-shadow:0 18px 60px #0007}
+dialog::backdrop{background:#030710ac;backdrop-filter:blur(5px)}
+dialog h2{font-size:1.35rem;margin:12px 0}
+dialog h3{font-size:.98rem;margin:20px 0 7px}
+#gateMap table{width:100%;table-layout:fixed;margin:9px 0;border-spacing:4px}
+#gateMap th{font-size:.8rem;color:#c4d0df;font-weight:500}
+#gateMap button{width:100%;background:rgba(97,228,196,var(--level));color:#f2fbff;font: .87rem var(--mono)}
+#gateMap button:hover{outline:1px solid var(--mint)}
+dialog .caution{font-size:.83rem;color:var(--muted);margin-top:10px}
+#shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:.79rem;margin-top:12px}
+kbd{border:1px solid #ffffff21;background:#0f151c;color:#e9f1fc;border-radius:4px;padding:2px 6px}
+kbd:not(:first-child){margin-left:5px}
+#next{width:100%;height:40px;margin-top:21px;font-weight:600}
+#toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);z-index:5;padding:12px 18px;font-size:.88rem;border-radius:9px;color:white;background:#263342;box-shadow:0 6px 30px #0005;pointer-events:none}
+#toast:empty{display:none}
+body.focus{grid-template-rows:100%}
+.focus main{grid-template-columns:100%}
+.focus header,.focus aside{display:none}
+@media(max-height:830px){
+ #intro,#metrics,#parameters{padding:16px 0}#chart{height:68px}.details{margin-top:14px}#controls .row{margin:12px 0 3px}
+ #stage{grid-template-rows:45px minmax(0,1fr) 30px 81px}#transport{margin-bottom:4px}
+}
+@media(max-width:1120px){
+ header{padding:0 15px;gap:8px}nav{gap:0}nav button{padding:0 10px;gap:6px}.tools{gap:2px}
+ :root{--pad:21px}#transport{gap:4px;width:calc(100% - 32px);max-width:610px}
+}
+@media(max-width:975px){
+ nav button svg,#export span{display:none}#export{padding:0 8px}
+ #transport{padding:7px 8px}#stage{grid-template-rows:44px minmax(0,1fr) 32px 76px}.topbar{padding:6px 13px 0 17px}
+}
+@media(max-width:820px){
+ body{height:auto;min-height:100dvh;grid-template-rows:auto minmax(0,1fr)}
+ header{flex-wrap:wrap;gap:0;padding:0 14px}.brand{height:52px;font-size:1.19rem}.brand svg{width:27px}
+ nav{order:3;width:100%;height:42px;justify-content:space-between}
+ nav button{flex:1;padding:0 4px;font-size:.84rem}
+ #export span,nav button svg{display:block}
+ main{display:block}#stage{height:clamp(375px,65dvh,730px);grid-template-rows:40px minmax(0,1fr) 27px 71px}
+ #transport{padding:6px 8px;gap:5px;border-radius:13px}
+ aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+ #intro,#metrics,#parameters{padding:16px 0}#parameters{grid-column:2;grid-row:1 / 3;border-top:none}
+ #tip{grid-column:1/-1}h1{font-size:1.6rem}
+ body.focus{height:100dvh}.focus #stage{height:100%}
+}
+@media(max-width:610px){
+ aside{display:block}#parameters{border-top:1px solid var(--line)}
+ nav button svg{display:none}header{padding:0 10px}nav button{font-size:.79rem}
+ #stage{height:clamp(375px,60dvh,590px)}#chart{height:68px}
+ #transport{gap:2px;padding:5px 7px;width:calc(100% - 22px);font-size:.77rem}
+ #transport button{min-width:29px;height:32px}#transport #play{min-width:33px;height:33px}
+ #rate{font-size:.8rem;padding:5px 6px}.end{display:none}
+ #legend{font-size:.8rem}#summary{font-size:.87rem}
+}
+@media(max-width:400px){
+ nav button{font-size:.73rem;padding:0 3px}nav{height:39px}nav button[aria-pressed=true]:after{left:4px;right:4px}
+ #transport svg{width:17px}#export{height:32px}
+}
+@media(max-width:350px){
+ header{padding:0 6px}nav button{font-size:.69rem;padding:0 2px}.brand{font-size:1.05rem;gap:3px}
+ #export span{display:none}#time{width:6ch}#transport{gap:0}
+ .run{gap:5px}.divider{margin:0 2px}.topbar{padding-inline:8px}#pin{padding:0 4px}#pin svg{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 38" aria-hidden="true"><path d="M32 15v12L18 35 4 27V11l14-8 8 4M25 16v7l-7 4-7-4v-8l7-4 3 1.7"/><circle cx="31.5" cy="10" r="2.8" fill="currentColor" stroke="none"/></svg>Kinetic <span>Lab</span></div>
+  <nav id="modes" aria-label="Experiments"></nav>
+  <div class="tools">
+    <button id="sound" data-icon="mute" title="Impact sounds" aria-label="Impact sounds" aria-pressed="false"></button>
+    <button id="help" data-icon="help" title="Field guide (?)" aria-label="Field guide"></button>
+    <div class="anchor">
+      <button id="export" data-icon="download" aria-haspopup="true" aria-expanded="false" aria-label="Export"><span>Export</span></button>
+      <div id="menu" hidden>
+        <button id="png" data-icon="image">Save print · PNG</button>
+        <button id="csv" data-icon="table">Trial data · CSV</button>
+        <button id="link" data-icon="link">Copy trial link</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Simulation">
+    <div class="topbar">
+      <div class="run"><span id="state">Playing</span><span class="divider"></span><label for="seed">Seed</label><input id="seed" type="number" value="42" min="1" max="99999" step="1" aria-label="Launch seed"><button id="shuffle" data-icon="dice" title="New launch" aria-label="Shuffle seed"></button></div>
+      <div class="tools">
+        <button id="pin" data-icon="pin" title="Keep this run on the graph" aria-pressed="false"><span>Pin run</span></button>
+        <button id="focus" data-icon="expand" title="Focus view (F)" aria-label="Focus view" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div id="viewport"><canvas id="scene" aria-label="Balls in rotating polygon walls. Click to pause or resume."></canvas></div>
+    <div id="legend"></div>
+    <div id="transport">
+      <button id="restart" data-icon="restart" title="Replay from start (R)" aria-label="Replay from start"></button>
+      <button id="play" data-icon="pause" aria-label="Pause" title="Pause (Space)"></button>
+      <button id="step" data-icon="step" title="Step forward (.)" aria-label="Step forward"></button>
+      <span id="time">0.00 s</span>
+      <input type="range" min="0" max="900" step="1" value="0" id="scrub" aria-label="Seek through trial">
+      <span class="end">15 s</span>
+      <button id="loop" data-icon="loop" title="Repeat trial" aria-pressed="true" aria-label="Repeat trial"></button>
+      <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+  </section>
+  <aside>
+    <div id="intro">
+      <div class="kicker"><span id="index"></span><button id="about" aria-label="Experiment notes" data-icon="book" title="Experiment notes">Guide</button></div>
+      <h1 id="title"></h1>
+      <p id="summary"></p>
+    </div>
+    <div id="metrics">
+      <div class="row"><h2 id="metric"></h2><strong id="reading"></strong></div>
+      <div class="chart-area"><div class="scale"><span id="peak"></span><span>0</span></div>
+        <canvas id="chart" aria-label="Measurement over the 15 second trial. Click to seek."></canvas>
+      </div>
+      <div class="axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span></div>
+      <div class="row" id="reference" hidden><span id="refSetup"></span><span id="refValue"></span></div>
+      <div class="details"><div><span id="firstLabel"></span><b id="first"></b></div><div><span id="secondLabel"></span><b id="second"></b></div></div>
+    </div>
+    <div id="parameters">
+      <div class="row"><h2>Setup</h2><button id="reset" data-icon="restart">Reset</button></div>
+      <div id="controls"></div>
+    </div>
+    <div id="tip"><i data-icon="bulb"></i><p id="note"></p></div>
+  </aside>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><span class="kicker">Field guide</span><button id="close" data-icon="close" aria-label="Close"></button></div>
+  <h2 id="guideTitle"></h2><p id="method"></p>
+  <h3>What the trials showed</h3><p id="finding"></p>
+  <section id="gateMap" hidden>
+    <h3>Full clearances in 24 Chrome trials</h3>
+    <p>Choose a cell to load that speed and opening at 15 s with your seed, the original angles and gravity at 6 m/s².</p>
+    <table><thead><tr><th scope="col">Speed</th><th scope="col">1 side out</th><th scope="col">2 out</th><th scope="col">3 out</th></tr></thead>
+      <tbody id="mapBody"></tbody>
+    </table>
+  </section>
+  <h3>Using the lab</h3>
+  <p>Drag the timeline or click the graph to pause. Choose Pin run, then change one setting. The dashed curve shows the previous run at the same time. Changes while playing restart the trial. A trial link restores the active setup and pauses at the selected frame.</p>
+  <p class="caution">Seeds repeat a launch. Different browsers can give different paths after many impacts.</p>
+  <p id="shortcuts"><kbd>Space</kbd> Play <kbd>R</kbd> Replay <kbd>.</kbd> Step <kbd>F</kbd> Focus</p>
+  <button id="next">Next experiment</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script>"use strict";
+// Screen coordinates: x right, y down, positive angles clockwise.
+// A disk has inertia I = m r² / 2. Time in seconds, distance in drawing units.
+const TAU = 2 * Math.PI, DEG = Math.PI / 180, PX = 515 / 9.81, H = 1 / 360;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const colors = ['#d047ff','#52f27c','#ff405c','#4c9bff','#ffdf48','#4ce9e7','#ff944f','#fa76b2'];
+const initial = [
+  [23.355,28.633,-35.795,57.421], [-25.297,26.833,150.549,112.799],
+  [37.69,5.686,18.927,123.198], [53.059,22.458,128.7481,121.9123],
+  [37.947,42.931,24.519,71.828]
+];
+const ballSpec = i => ({mass:1, color:colors[i%colors.length], speed:1, spin:0, size:1, heading:0});
+function baseConfig() {
+  return {
+    pairFriction:.12, wallFriction:.16, pairBounce:.88, wallBounce:.88,
+    gravity:9.81, direction:0, drag:.06, spinDrag:.10,
+    count:5, radius:10, launch:1, spin:0, seed:0, colliding:true,
+    balls:Array.from({length:24}, (_,i)=>ballSpec(i)),
+    sides:6, rings:4, thickness:1.75, motor:1,
+    walls:[1,-.9,.75,-.6].map((omega,i)=>({
+      omega, angle:[-60,-45,-157.5,0][i], open:i===3?0:1, enabled:true, distance:[80,150,230,310][i]
+    })),
+    background:'#0e1114', stroke:'#c4cbd1', grid:true, trails:true, trailTime:.34,
+    spinMarks:true, vectors:false, impacts:false, glow:true, stats:false,
+    gravityArrow:false, vectorScale:1, zoom:1
+  };
+}
+// Configurations include only inputs. Recreating one reproduces its starting state.
+const presets = {
+  'Balanced': {},
+  'Original video': {pairFriction:0,wallFriction:0,grid:false,spinMarks:false,glow:false,trails:false,
+    background:'#1a1a1a',stroke:'#d5d5d5',balls:['#cb29f9','#54ff6f','#ec2f4a','#5398f9','#f9dc4b'].map(color=>({color}))},
+  'High friction': {pairFriction:.85,wallFriction:.95,pairBounce:.62,wallBounce:.66,motor:1.35,spin:8,count:8,seed:124},
+  'Zero gravity': {gravity:0,drag:0,count:10,seed:102,launch:2.2,trailTime:.55,pairFriction:.03,wallFriction:.02},
+  'Pinball': {count:14,radius:8,pairBounce:.96,wallBounce:.94,motor:1.7,sides:8,impacts:true,seed:84,launch:1.7},
+  'Momentum transfer': {count:5,gravity:0,drag:0,spinDrag:0,rings:1,motor:0,pairBounce:1,wallBounce:1,pairFriction:0,wallFriction:0,seed:-1,glow:false,trailTime:.2}
+};
+function seeded(seed) {
+  let state = seed>>>0;
+  return () => ((state = (Math.imul(1664525,state)+1013904223)>>>0) / 4294967296);
+}
+
+class Ring {
+  constructor(i,cfg) {
+    this.i=i;
+    this.r=cfg.walls[i].distance;
+    this.spec=cfg.walls[i];
+    this.angle=this.spec.angle*DEG;
+    this.apothem=this.r*Math.cos(Math.PI/cfg.sides);
+    this.half=this.r*Math.sin(Math.PI/cfg.sides);
+    this.round=cfg.thickness/2;
+    this.faces=[];
+    this.skip=i===3?0:Math.min(cfg.sides-1,this.spec.open);
+    for(let j=this.skip;j<cfg.sides;j++){
+      const a=j*TAU/cfg.sides;
+      this.faces.push({cos:Math.cos(a),sin:Math.sin(a),nx:0,ny:0});
+    }
+    this.turn(0,cfg);
+  }
+  turn(dt,cfg) {
+    this.speed=this.spec.enabled ? this.spec.omega*cfg.motor : 0;
+    this.angle+=dt*this.speed;
+    const cos=Math.cos(this.angle),sin=Math.sin(this.angle);
+    for(const f of this.faces) {
+      f.nx=cos*f.cos-sin*f.sin;
+      f.ny=sin*f.cos+cos*f.sin;
+    }
+  }
+  collide(b,world) {
+    const limit=b.r+this.round, d=b.x*b.x+b.y*b.y;
+    if(d<(this.apothem-limit)**2 || d>(this.r+limit)**2) return false;
+    let hit=false;
+    for(const f of this.faces) {
+      const height=b.x*f.nx+b.y*f.ny-this.apothem;
+      if(Math.abs(height)>=limit) continue;
+      const along=b.y*f.nx-b.x*f.ny;
+      const end=along-clamp(along,-this.half,this.half);
+      const d2=height*height+end*end;
+      if(d2>=limit*limit) continue;
+      const dist=Math.sqrt(d2);
+      const nx=dist?(height*f.nx-end*f.ny)/dist:-f.nx;
+      const ny=dist?(height*f.ny+end*f.nx)/dist:-f.ny;
+      // Contact is on the surface of a rotating capsule, including its rounded tips.
+      const px=b.x-nx*(dist-this.round),py=b.y-ny*(dist-this.round);
+      const vx=b.vx+this.speed*py,vy=b.vy-this.speed*px;
+      const normal=vx*nx+vy*ny;
+      const e=normal < -6 ? world.cfg.wallBounce:0;
+      if(normal<0) {
+        const jn=-(1+e)*normal*b.mass;
+        const slip=vy*nx-vx*ny-b.w*b.r;
+        const bound=world.cfg.wallFriction*jn;
+        // Cancel slip if possible, otherwise slide at the Coulomb limit.
+        const jt=clamp(-slip/(b.inv+b.r*b.r*b.invI),-bound,bound);
+        b.vx+=(nx*jn-ny*jt)*b.inv;
+        b.vy+=(ny*jn+nx*jt)*b.inv;
+        b.w-=jt*b.r*b.invI;
+        if(normal < -10) world.impact(px,py,b.color);
+      }
+      const fix=(limit-dist)*(1+e)+1e-8;
+      b.x+=nx*fix; b.y+=ny*fix;
+      hit=true;
+    }
+    return hit;
+  }
+}
+
+function collidePair(a,b,world) {
+  const dx=b.x-a.x,dy=b.y-a.y,sum=a.r+b.r;
+  const d2=dx*dx+dy*dy;
+  if(d2>=sum*sum) return false;
+  const dist=Math.sqrt(d2),nx=dist?dx/dist:1,ny=dist?dy/dist:0;
+  const vx=b.vx-a.vx,vy=b.vy-a.vy;
+  const normal=vx*nx+vy*ny, inv=a.inv+b.inv;
+  const e=normal < -6 ? world.cfg.pairBounce:0;
+  if(normal<0) {
+    const jn=-(1+e)*normal/inv;
+    // The two surfaces move oppositely for equal signed spins.
+    const slip=vy*nx-vx*ny-a.w*a.r-b.w*b.r;
+    const bound=world.cfg.pairFriction*jn;
+    const jt=clamp(-slip/(inv+a.r*a.r*a.invI+b.r*b.r*b.invI),-bound,bound);
+    const ix=nx*jn-ny*jt,iy=ny*jn+nx*jt;
+    a.vx-=a.inv*ix; a.vy-=a.inv*iy;
+    b.vx+=b.inv*ix; b.vy+=b.inv*iy;
+    a.w-=jt*a.r*a.invI; b.w-=jt*b.r*b.invI;
+    if(normal < -10) world.impact(a.x+nx*a.r,a.y+ny*a.r,b.color);
+  }
+  const fix=((sum-dist)*(1+e)+1e-8)/inv;
+  a.x-=nx*fix*a.inv; a.y-=ny*fix*a.inv;
+  b.x+=nx*fix*b.inv; b.y+=ny*fix*b.inv;
+  return true;
+}
+
+class World {
+  constructor(cfg) {
+    this.cfg=cfg;
+    this.reset();
+  }
+  reset() {
+    const c=this.cfg;
+    this.ticks=0; this.hits=0; this.flashes=[];
+    // Ring 4 is always the enclosing boundary. Keep inner motors in their slots.
+    this.rings=[0,1,2,3].filter(i=>i<c.rings-1||i===3).map(i=>new Ring(i,c));
+    this.balls=[];
+    const rng=seeded(c.seed||9);
+    for(let i=0;i<c.count;i++) {
+      const spec=c.balls[i],r=clamp(c.radius*spec.size,5,15);
+      let x,y,vx,vy;
+      if(c.seed===-1) {
+        // A row of disks and one moving striker for a momentum-transfer experiment.
+        x=(i-(c.count-1)/2)*(2*r+.2)-(i===0?38:0); y=0;
+        vx=i===0?200:0; vy=0;
+      } else if(!c.seed&&i<initial.length&&r<=10&&c.thickness<=2) {
+        [x,y,vx,vy]=initial[i];
+      } else {
+        const theta=rng()*TAU, speed=80+145*rng();
+        vx=Math.cos(theta)*speed; vy=Math.sin(theta)*speed;
+        x=y=0;
+      }
+      if(!this.free(x,y,r)) [x,y]=this.spawn(r,rng);
+      const cos=Math.cos(spec.heading*DEG),sin=Math.sin(spec.heading*DEG);
+      const b={x,y,r,vx:(vx*cos-vy*sin)*c.launch*spec.speed,vy:(vx*sin+vy*cos)*c.launch*spec.speed,
+        phase:0,w:c.spin+spec.spin,trail:[],index:i};
+      this.material(b);
+      this.balls.push(b);
+    }
+    this.minRadius=Math.min(...this.balls.map(b=>b.r));
+  }
+  material(b) {
+    const spec=this.cfg.balls[b.index];
+    b.mass=spec.mass; b.inv=1/b.mass; b.invI=2*b.inv/(b.r*b.r); b.color=spec.color;
+  }
+  free(x,y,r) {
+    if(Math.hypot(x,y)>310*Math.cos(Math.PI/this.cfg.sides)-r-this.cfg.thickness/2-1) return false;
+    for(const other of this.balls) if(Math.hypot(x-other.x,y-other.y)<other.r+r+.01) return false;
+    for(const ring of this.rings) for(const f of ring.faces){
+      const h=x*f.nx+y*f.ny-ring.apothem;
+      if(Math.abs(h)>r+ring.round+.05) continue;
+      const u=Math.max(0,Math.abs(y*f.nx-x*f.ny)-ring.half);
+      if(h*h+u*u<(r+ring.round+.05)**2)return false;
+    }
+    return true;
+  }
+  spawn(r,rng) {
+    for(let i=0;i<3000;i++) {
+      const theta=rng()*TAU, rho=Math.sqrt(rng())*Math.min(248,64+Math.floor(i/55)*42);
+      const x=rho*Math.cos(theta),y=rho*Math.sin(theta);
+      if(this.free(x,y,r))return [x,y];
+    }
+    // Fallback grid for dense configurations.
+    for(let x=-240;x<241;x+=5)for(let y=-240;y<241;y+=5) if(this.free(x,y,r))return [x,y];
+    throw new Error('No room for another ball');
+  }
+  impact(x,y,color) {
+    this.hits++;
+    if(this.cfg.impacts&&this.flashes.length<80)this.flashes.push({x,y,color,t:this.ticks});
+  }
+  step() {
+    const c=this.cfg;
+    let vmax2=0,wallSpeed=0;
+    for(const b of this.balls) vmax2=Math.max(vmax2,b.vx*b.vx+b.vy*b.vy);
+    for(const ring of this.rings)wallSpeed=Math.max(wallSpeed,Math.abs(ring.spec.omega*c.motor)*ring.r);
+    const n=Math.max(1,Math.ceil((Math.sqrt(vmax2)+wallSpeed)*H/(this.minRadius*.43)));
+    for(let i=0;i<n;i++)this.advance(H/n);
+    this.ticks++;
+    if(this.ticks%6===0) {
+      for(const b of this.balls) {
+        if(c.trails) b.trail.push([b.x,b.y]);
+        while(b.trail.length>Math.round(60*c.trailTime))b.trail.shift();
+      }
+      if(this.flashes.length) this.flashes=this.flashes.filter(f=>this.ticks-f.t<64);
+    }
+  }
+  advance(dt) {
+    const c=this.cfg;
+    for(const ring of this.rings) ring.turn(dt,c);
+    const gx=Math.sin(c.direction*DEG)*c.gravity*PX,gy=Math.cos(c.direction*DEG)*c.gravity*PX;
+    // Exact linear drag integration. The zero-drag limit is ballistic motion.
+    const travel=c.drag ? -Math.expm1(-c.drag*dt)/c.drag:dt;
+    const fall=c.drag ? (dt-travel)/c.drag:dt*dt/2;
+    const spinTravel=c.spinDrag ? -Math.expm1(-c.spinDrag*dt)/c.spinDrag:dt;
+    for(const b of this.balls) {
+      b.x+=b.vx*travel+gx*fall; b.y+=b.vy*travel+gy*fall;
+      b.vx+=travel*(gx-c.drag*b.vx); b.vy+=travel*(gy-c.drag*b.vy);
+      b.phase=(b.phase+b.w*spinTravel)%TAU;
+      b.w*=1-c.spinDrag*spinTravel;
+    }
+    for(let pass=0;pass<32;pass++) {
+      let hit=false;
+      for(let i=0;i<this.balls.length;i++) {
+        const b=this.balls[i];
+        for(const ring of this.rings)if(ring.collide(b,this))hit=true;
+        if(c.colliding)for(let j=0;j<i;j++)if(collidePair(this.balls[j],b,this))hit=true;
+      }
+      if(!hit)return;
+    }
+    // Prioritize the rigid boundary when a crowded contact chain hasn't converged.
+    const outer=this.rings[this.rings.length-1];
+    for(const b of this.balls)outer.collide(b,this);
+  }
+  readings() {
+    let energy=0,speed=0,spin=0;
+    for(const b of this.balls){
+      const v=Math.hypot(b.vx,b.vy)/PX;
+      energy+=.5*b.mass*v*v+.5*b.w*b.w/(b.invI*PX*PX);
+      speed+=v; spin+=Math.abs(b.w);
+    }
+    return {energy,speed:speed/this.balls.length,spin:spin/this.balls.length};
+  }
+}
+</script>
+<script>"use strict";
+// Companion experiments share the original disk solver and unmodified presets.
+const FPS=60, SECONDS=15, END=FPS*SECONDS;
+const experiments={
+  twins:{
+    title:'Twin paths',icon:'twins',question:'How much can one tiny change matter?',
+    intro:'Two copies start together. Turn just one launch in the second copy and watch collisions spread the difference.',
+    key:['Original','Altered'],chart:'RMS separation',unit:'m',digits:2,
+    extras:['First 1 m gap','Furthest pair'],
+    controls:[
+      ['offset','Launch offset','°',[0,.001,.01,.1,.5,1,5,15],.1],
+      ['motor','Wall speed','×',[0,2,.05],1],
+      ['bounce','Restitution','',[.5,1,.01],.94]
+    ],
+    note:'Set the offset to 0° as a check. Every corresponding pair should stay together for the full 15 seconds.',
+    method:'The orange run rotates the velocity of ball 1. The chart shows the root mean square (RMS) distance between matching balls, in metres. The first crossing uses that same average. The furthest pair is the largest current gap. This measures sensitivity over one launch, not a mathematical proof of chaos.'
+  },
+  rotors:{
+    title:'Flywheels',icon:'rotors',question:'Can the balls slow the walls down?',
+    intro:'Switch off the motors. Each wall coasts on a fixed axle and exchanges energy with the balls at impact.',
+    key:['Balls','Free walls'],chart:'Ball energy',unit:'J',digits:1,
+    extras:['Wall energy','Total change'],
+    controls:[
+      ['inertia','Rim mass',' kg',[.5,12,.5],2],
+      ['motor','Initial spin','×',[-2,2,.05],1],
+      ['launch','Launch speed','×',[0,3,.05],1.7]
+    ],
+    note:'Start the walls at 0×. Off-centre impacts make the walls turn even with perfectly smooth contacts.',
+    method:'Each wall has the inertia of its rim mass at its vertex radius, I = MR². Normal impulses act on the disk and the wall with opposite signs. Restitution is 1, with no gravity, friction or drag. Total change compares combined kinetic energy with the launch. Very slow disk pairs still lose energy to the original solver’s settling rule.'
+  },
+  gates:{
+    title:'Gate race',icon:'gates',question:'How fast can twelve balls get out?',
+    intro:'All twelve start in the centre. Each scores once when it clears the third wall, even if it falls back inside.',
+    key:['In transit','Cleared'],chart:'Balls through',unit:'/ 12',digits:0,max:12,
+    extras:['First out','Sixth out'],
+    controls:[
+      ['motor','Wall speed','×',[-2,2,.05],1],
+      ['open','Missing sides','',[0,3,1],1],
+      ['gravity','Gravity',' m/s²',[0,18,.5],6],
+      ['align','Start with gaps facing down','toggle',[],false]
+    ],
+    note:'Set wall speed to 0× and try aligning the gaps. The dashed circle marks the finish for each ball’s centre.',
+    method:'Crossing requires the whole disk to clear the outer radius of wall 3, including its thickness. We check after each 1/360 s tick. The outermost wall always stays closed. A dash means the threshold has not yet been reached.'
+  },
+  mix:{
+    title:'Mixing',icon:'mix',question:'Do more collisions mix the colours faster?',
+    intro:'Teal starts on the left and orange on the right. Watch the colour balance in twelve equal sectors.',
+    key:['Left group','Right group'],chart:'Local balance',unit:'%',digits:1,max:100,
+    extras:['Impacts','Mean speed'],
+    controls:[
+      ['count','Ball count','',[16,240,16],144],
+      ['motor','Wall speed','×',[0,2,.05],1],
+      ['elastic','Restitution','',[.65,1,.01],.97],
+      ['pairs','Ball collisions','toggle',[],true]
+    ],
+    note:'Switch off mutual collisions to isolate the walls’ effect. Random mixing still leaves small local imbalances.',
+    method:'In each sector we count twice the smaller group, then divide the sum by the number of balls. A score of 100% means equal colour counts within every occupied sector. This measure ignores radial segregation. The outer ticks show the local colour mix.'
+  },
+  ink:{
+    title:'Light trails',icon:'ink',question:'What pattern does a moving wall draw?',
+    intro:'Launch a ring of coloured tracers into a central spring field. Each reflection breaks a little more symmetry.',
+    key:['Tracer paths'],chart:'Mean speed',unit:'m/s',digits:2,
+    extras:['Impacts','Mean radius'],
+    controls:[
+      ['spring','Spring strength',' s⁻²',[0,12,.25],4],
+      ['motor','Wall speed','×',[-2,2,.05],.45],
+      ['exposure','Exposure',' s',[.25,15,.25],5],
+      ['sides','Polygon sides','',[6,12,1],8]
+    ],
+    note:'Pause and scrub to compose a print. Export a square image with the trails and walls at that instant.',
+    method:'Each tracer feels acceleration −k times its position from the centre. A half kick on each side of the drift approximates this force. The tracers pass through one another and reflect from moving walls. Exposure controls the visible history only.'
+  }
+};
+function defaults(mode){
+  return Object.fromEntries(experiments[mode].controls.map(([key,,,,value])=>[key,value]));
+}
+
+// A frictionless wall on a bearing. Its speed is a state variable, not a motor target.
+class Flywheel extends Ring {
+  constructor(i,c,mass){
+    super(i,c);
+    this.inertia=mass*this.r*this.r;
+  }
+  turn(dt,c){
+    // The parent constructor makes the first call, before speed is initialized.
+    if(this.speed===undefined) return super.turn(dt,c);
+    this.angle+=dt*this.speed;
+    const cos=Math.cos(this.angle),sin=Math.sin(this.angle);
+    for(const f of this.faces){
+      f.nx=cos*f.cos-sin*f.sin; f.ny=sin*f.cos+cos*f.sin;
+    }
+  }
+  collide(b,world){
+    const L=b.r+this.round,d2=b.x*b.x+b.y*b.y;
+    if(d2<(this.apothem-L)**2||d2>(this.r+L)**2)return false;
+    let hit=false;
+    for(const f of this.faces){
+      const h=b.x*f.nx+b.y*f.ny-this.apothem;
+      if(Math.abs(h)>=L)continue;
+      const along=b.y*f.nx-b.x*f.ny,u=along-clamp(along,-this.half,this.half);
+      const dist=Math.hypot(h,u);
+      if(dist>=L)continue;
+      const nx=dist?(h*f.nx-u*f.ny)/dist:-f.nx,ny=dist?(h*f.ny+u*f.nx)/dist:-f.ny;
+      // Cross product of the contact point and normal is constant along the normal.
+      const arm=b.x*ny-b.y*nx;
+      const normal=b.vx*nx+b.vy*ny-this.speed*arm;
+      if(normal<0){
+        const impulse=-2*normal/(b.inv+arm*arm/this.inertia);
+        b.vx+=nx*impulse*b.inv; b.vy+=ny*impulse*b.inv;
+        this.speed-=arm*impulse/this.inertia;
+        if(normal < -10)world.impact(b.x-nx*b.r,b.y-ny*b.r,b.color);
+      }
+      b.x+=nx*(L-dist+1e-8); b.y+=ny*(L-dist+1e-8);hit=true;
+    }
+    return hit;
+  }
+}
+function wallEnergy(world){
+  return world.rings.reduce((sum,r)=>sum+.5*r.inertia*r.speed*r.speed,0)/(PX*PX);
+}
+class CoastingWorld extends World {
+  step(){
+    // Use actual rim speeds when bounding travel, including after recoil.
+    const rim=Math.max(...this.rings.map(r=>Math.abs(r.speed)*r.r));
+    const speed=Math.max(...this.balls.map(b=>Math.hypot(b.vx,b.vy)));
+    const n=Math.max(1,Math.ceil((speed+rim)*H/(this.minRadius*.43)));
+    for(let i=0;i<n;i++)this.advance(H/n);
+    this.ticks++;
+  }
+}
+
+class SpringWorld extends World {
+  advance(dt){
+    const k=this.cfg.spring*dt*.5;
+    const kick=()=>{for(const b of this.balls){ b.vx-=k*b.x; b.vy-=k*b.y; }};
+    kick();super.advance(dt);kick();
+  }
+}
+
+// Mixing uses equal-size disks. Store earlier disks in linked lists by cell,
+// rebuilding on every solver pass because corrections can move neighbouring disks.
+class CrowdWorld extends World {
+  constructor(c){
+    super(c);
+    this.cells=new Int32Array(68*68);
+    this.next=new Int32Array(c.count);
+  }
+  resolvePairs(){
+    const heads=this.cells,next=this.next,balls=this.balls;
+    heads.fill(-1);
+    let hit=false;
+    for(let i=0;i<balls.length;i++){
+      const b=balls[i],cell=34+Math.floor(b.x/10)+68*(34+Math.floor(b.y/10));
+      for(let row=cell-68;row<=cell+68;row+=68){
+        for(let k=row-1;k<=row+1;k++){
+          for(let j=heads[k];j>=0;j=next[j])if(collidePair(balls[j],b,this))hit=true;
+        }
+      }
+      next[i]=heads[cell];heads[cell]=i;
+    }
+    return hit;
+  }
+  advance(dt){
+    // This experiment has zero gravity and drag. Disk radius = 5, cell width = 10.
+    const c=this.cfg;
+    for(const ring of this.rings)ring.turn(dt,c);
+    for(const b of this.balls){
+      b.x+=b.vx*dt; b.y+=b.vy*dt; b.phase=(b.phase+b.w*dt)%TAU;
+    }
+    for(let pass=0;pass<32;pass++){
+      let hit=false;
+      for(const b of this.balls)for(const r of this.rings)if(r.collide(b,this))hit=true;
+      if(c.colliding&&this.resolvePairs())hit=true;
+      if(!hit)return;
+    }
+    for(const b of this.balls)this.rings.at(-1).collide(b,this);
+  }
+}
+function arrange(world,seed,mode){
+  const random=seeded(seed+1729),balls=world.balls;
+  const velocities=seeded(seed^0xa53c29b1);
+  const rotation=random()*TAU;
+  world.balls=[];
+  for(const b of balls){
+    if(mode==='ink'){
+      const a=rotation+TAU*b.index/balls.length;
+      b.x=42*Math.cos(a); b.y=42*Math.sin(a);
+      b.vx=360*Math.cos(a+1.21); b.vy=360*Math.sin(a+1.21);
+    }else{
+      if(mode==='gates'){
+        // Keep velocities identical across changes in the number of openings.
+        const v=(80+145*velocities())*world.cfg.launch,angle=TAU*velocities();
+        b.vx=v*Math.cos(angle);b.vy=v*Math.sin(angle);
+      }
+      // Rejection sampling with a cap. Gate starts stay fully inside wall 1.
+      const radius=mode==='gates'?59:252;
+      let placed=false;
+      for(let i=0;i<4000;i++){
+        const rho=radius*Math.sqrt(random()),a=TAU*random();
+        b.x=rho*Math.cos(a);b.y=rho*Math.sin(a);
+        if(mode==='mix' && ((b.index%2===0)!==(b.x<0)))continue;
+        if(world.free(b.x,b.y,b.r)){placed=true;break;}
+      }
+      if(!placed)throw Error('Could not place disk '+b.index);
+    }
+    world.balls.push(b);
+  }
+}
+function launch(mode,p,seed){
+  const c=Object.assign(baseConfig(),{
+    seed, count:9, radius:9, trails:false, launch:1.85, motor:p.motor,
+    gravity:0, drag:0, spinDrag:0, pairBounce:.96,wallBounce:.96,
+    pairFriction:.025,wallFriction:.025
+  });
+  let Type=World;
+  switch(mode){
+    case 'twins':
+      Object.assign(c,{gravity:2.4,drag:.06,spinDrag:.1,pairBounce:p.bounce,wallBounce:p.bounce});break;
+    case 'rotors':
+      Type=CoastingWorld;
+      Object.assign(c,{count:12,launch:p.launch,pairFriction:0,wallFriction:0,pairBounce:1,wallBounce:1});break;
+    case 'gates':
+      Object.assign(c,{count:12,radius:7,gravity:p.gravity,drag:.055,launch:1.15,pairBounce:.88,wallBounce:.88});
+      for(const w of c.walls.slice(0,3)){
+        w.open=p.open;
+        if(p.align&&p.open)w.angle=90-(p.open-1)*180/c.sides;
+      }
+      break;
+    case 'mix':
+      Type=CrowdWorld;
+      Object.assign(c,{count:p.count,radius:5,colliding:p.pairs,launch:1.6,pairBounce:p.elastic,wallBounce:p.elastic,
+        balls:Array.from({length:p.count},(_,i)=>ballSpec(i))});
+      break;
+    case 'ink':
+      Type=SpringWorld;
+      Object.assign(c,{count:18,radius:5,colliding:false,spring:p.spring,sides:p.sides,wallFriction:0,wallBounce:.99});
+      break;
+  }
+  const a=new Type(c);
+  if(mode==='rotors')a.rings=a.rings.map(r=>new Flywheel(r.i,c,p.inertia));
+  arrange(a,seed,mode);
+  return a;
+}
+function mixScore(balls){
+  const left=new Uint16Array(12),right=new Uint16Array(12);
+  for(const b of balls){
+    const sector=Math.floor((Math.atan2(b.y,b.x)+TAU)*12/TAU)%12;
+    (b.index%2?right:left)[sector]++;
+  }
+  let balanced=0;
+  const ratio=Array.from(left,(n,i)=>{
+    balanced+=2*Math.min(n,right[i]);
+    return n+right[i]? n/(n+right[i]):-1;
+  });
+  return {value:100*balanced/balls.length,ratio};
+}
+class Trial {
+  constructor(mode,params=defaults(mode),seed=42){
+    this.mode=mode;this.params={...params};this.seed=seed;
+    this.a=launch(mode,params,seed);
+    if(mode==='twins'){
+      this.b=launch(mode,params,seed);
+      const ball=this.b.balls[0],{vx,vy}=ball,angle=params.offset*DEG;
+      ball.vx=vx*Math.cos(angle)-vy*Math.sin(angle);
+      ball.vy=vx*Math.sin(angle)+vy*Math.cos(angle);
+    }
+    this.crossings=[];this.clear=0;
+    if(mode==='rotors')this.initialEnergy=this.a.readings().energy+wallEnergy(this.a);
+    this.frames=[this.sample()];
+  }
+  tick(){
+    const a=this.a;
+    a.step();
+    if(this.b)this.b.step();
+    if(this.mode==='gates'){
+      for(const b of a.balls){
+        if((this.clear&(1<<b.index))===0&&Math.hypot(b.x,b.y)>a.rings[2].r+a.rings[2].round+b.r){
+          this.clear|=1<<b.index;this.crossings.push(a.ticks*H);
+        }
+      }
+    }
+  }
+  sample(){
+    const a=this.a,balls=a.balls;
+    const points=new Float32Array(balls.length*(this.b?6:3));
+    let i=0;
+    for(const w of this.b?[a,this.b]:[a])for(const b of w.balls){
+      points[i++]=b.x;points[i++]=b.y;points[i++]=b.phase;
+    }
+    const frame={points,angles:a.rings.map(r=>r.angle),speeds:a.rings.map(r=>r.speed),hits:a.hits};
+    let value,first,second;
+    switch(this.mode){
+      case 'twins':{
+        const gaps=balls.map((b,j)=>Math.hypot(b.x-this.b.balls[j].x,b.y-this.b.balls[j].y)/PX);
+        value=Math.sqrt(gaps.reduce((s,g)=>s+g*g,0)/balls.length);
+        if(value>=1&&!this.crossings.length)this.crossings.push(a.ticks*H);
+        first=this.crossings[0];second=Math.max(...gaps);break;
+      }
+      case 'rotors':
+        value=a.readings().energy;first=wallEnergy(a);
+        second=this.initialEnergy?100*(value+first-this.initialEnergy)/this.initialEnergy:0;break;
+      case 'gates':
+        frame.clear=this.clear;value=this.crossings.length;first=this.crossings[0];second=this.crossings[5];break;
+      case 'mix':{
+        const score=mixScore(balls);frame.ratio=score.ratio;value=score.value;first=a.hits;second=a.readings().speed;break;
+      }
+      case 'ink':
+        value=a.readings().speed;first=a.hits;
+        second=balls.reduce((r,b)=>r+Math.hypot(b.x,b.y),0)/balls.length/PX;break;
+    }
+    return {...frame,value,first,second};
+  }
+  advance(){
+    if(this.frames.length>END)return;
+    for(let i=0;i<6;i++)this.tick();
+    this.frames.push(this.sample());
+  }
+  to(index){
+    while(this.frames.length<=Math.min(index,END))this.advance();
+    return this.frames[index];
+  }
+}
+</script>
+<script>"use strict";
+const MINT='#69f5d4',GOLD='#ffab68';
+const spectrum=['#6affd6','#3ee6f5','#52c9ff','#7799ff','#9f85ff','#ca88ff','#f388ff','#ff81b5','#ff8b82','#ffa769','#ffcb64','#fff18c','#c4f87b','#83f393'];
+function fit(canvas){
+  const scale=Math.min(2,devicePixelRatio||1);
+  const w=Math.round(canvas.clientWidth*scale),h=Math.round(canvas.clientHeight*scale);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+}
+function paint(canvas,trial,index,print=false){
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const {a,frames,mode,params}=trial,f=frames[index],n=a.balls.length;
+  const mix=mode==='mix',ink=mode==='ink',rotor=mode==='rotors',twin=mode==='twins',gate=mode==='gates';
+  const scale=Math.min(w,h)/711;
+  if(!scale)return;
+  ctx.resetTransform();ctx.clearRect(0,0,w,h);
+  if(print){ctx.fillStyle='#090e14';ctx.fillRect(0,0,w,h);}
+  ctx.setTransform(scale,0,0,scale,w/2,h/2);
+  ctx.lineJoin=ctx.lineCap='round';
+  function disk(x,y,r,fill,edge,width=1){
+    ctx.beginPath();ctx.arc(x,y,r,0,TAU);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(edge){ctx.lineWidth=width;ctx.strokeStyle=edge;ctx.stroke();}
+  }
+  function arc(r,start,end,stroke,width){
+    ctx.beginPath();ctx.arc(0,0,r,start,end);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
+  }
+  // The fixed dial gives a stationary reference for all wall angles.
+  if(!ink){
+    disk(0,0,331,'#0f1d2c42','#7194ac23',1);
+    for(let i=0;i<120;i++){
+      const t=TAU*i/120,s=Math.sin(t),c=Math.cos(t),r=i%10===0?345:i%5===0?342:338;
+      ctx.strokeStyle=i%10===0?'#88a9bc93':'#7092aa50';ctx.lineWidth=i%10===0?1.9:1.2;
+      ctx.beginPath();ctx.moveTo(c*334,s*334);ctx.lineTo(c*r,s*r);ctx.stroke();
+    }
+    disk(0,0,2.2,'#577185');
+  }
+  if(mix){
+    for(let i=0;i<12;i++){
+      const t=i*TAU/12,ratio=f.ratio[i];
+      ctx.strokeStyle='#a1bcce29';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(320*Math.cos(t),320*Math.sin(t));ctx.stroke();
+      if(ratio>=0){
+        const span=TAU/12-.036,mid=t+.018+ratio*span;
+        if(ratio>0)arc(322,t+.018,mid,MINT,4);
+        if(ratio<1)arc(322,mid,t+.018+span,GOLD,4);
+      }
+    }
+  }
+  if(gate){
+    ctx.setLineDash([4,7]);disk(0,0,a.rings[2].r+a.rings[2].round+a.balls[0].r,null,GOLD+'ac',1.45);ctx.setLineDash([]);
+  }
+  const color=i=>ink?spectrum[Math.floor(i*spectrum.length/n)]:
+    ((twin&&i>=n)||(gate&&(f.clear&(1<<i)))||(mix&&i%2))?GOLD:MINT;
+  const length=ink?Math.round(params.exposure*FPS):mix?4:twin?34:26;
+  const count=twin?2*n:n,start=Math.max(0,index-length);
+  if(ink)ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='butt';
+  // Use short polylines for the fading trail, including the bends between samples.
+  const stride=ink?Math.ceil(length/26):mix?4:3;
+  for(let i=0;i<count;i++){
+    const k=3*i,r=a.balls[i%n].r;
+    ctx.strokeStyle=color(i);
+    for(let j=start;j<index;j+=stride){
+      const end=Math.min(j+stride,index),t=1-(index-end)/length;
+      ctx.globalAlpha=ink?.10+.52*t:mix?.3:t*t*.58;
+      ctx.lineWidth=ink?.8+1.9*t:mix?3:r*(.13+t*1.02);
+      ctx.beginPath();ctx.moveTo(frames[j].points[k],frames[j].points[k+1]);
+      for(let v=j+1;v<=end;v++)ctx.lineTo(frames[v].points[k],frames[v].points[k+1]);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineCap='round';
+  for(const ring of a.rings){
+    const i=ring.i,angle=f.angles[i],radius=ring.r;
+    const side=TAU/a.cfg.sides,from=angle+(ring.skip-.5)*side;
+    const to=angle+TAU-side*.5;
+    const wall=rotor?GOLD:ink?'#91bcca85':i===3?'#ccdeec':'#a5bfce';
+    ctx.beginPath();
+    for(let j=ring.skip;j<=a.cfg.sides;j++){
+      const u=angle+(j-.5)*side;
+      ctx.lineTo(Math.cos(u)*radius,Math.sin(u)*radius);
+    }
+    if(!ring.skip)ctx.closePath();
+    ctx.lineWidth=Math.max(ink?1.3:2.15,1.1/scale);
+    ctx.strokeStyle=wall;ctx.stroke();
+    if(ring.skip&&!ink){
+      for(const u of [from,to])disk(radius*Math.cos(u),radius*Math.sin(u),3.2,gate?GOLD:'#d2e9f6');
+    }
+    if(rotor){
+      const speed=f.speeds[i],sweep=Math.min(.9,Math.abs(speed)*.35);
+      const start=angle+Math.PI;
+      arc(ring.apothem-8,start-(speed>0?sweep:0),start+(speed<0?sweep:0),GOLD+'af',2.8);
+      disk((ring.apothem-8)*Math.cos(start),(ring.apothem-8)*Math.sin(start),3.4,GOLD);
+    }
+  }
+  for(let i=0;i<count;i++){
+    const k=3*i,x=f.points[k],y=f.points[k+1],phase=f.points[k+2],r=a.balls[i%n].r,c=color(i);
+    if(!mix){
+      ctx.shadowColor=c+'8f';ctx.shadowBlur=(ink?10:14)*scale;
+    }
+    if(twin&&i>=n){
+      disk(x,y,r+1,null,c,2.8);
+    }else{
+      disk(x,y,r,c);
+    }
+    ctx.shadowBlur=0;
+    if(!mix&&!ink&&!(twin&&i>=n)){
+      disk(x+.54*r*Math.cos(phase),y+.54*r*Math.sin(phase),1.75,'#0d2634ab');
+    }
+  }
+}
+function plot(canvas,trial,index,reference){
+  const {mode,frames}=trial;
+  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  if(!w||!h)return;
+  const top=7,bottom=h-5;
+  let max=experiments[mode].max;
+  if(!max){
+    max=1;
+    for(let i=0;i<=index;i++)max=Math.max(max,frames[i].value,reference?.frames[i].value||0);
+    max=Math.ceil(max);
+  }
+  document.getElementById('peak').textContent=max;
+  ctx.strokeStyle='#a8c8dc29';ctx.lineWidth=1;
+  for(let j=0;j<=3;j++){
+    const x=5+(w-10)*j/3,y=top+(bottom-top)*j/3;
+    ctx.beginPath();ctx.moveTo(5,y);ctx.lineTo(w-5,y);
+    ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+  }
+  function curve(values,color,dashed){
+    ctx.beginPath();
+    let x=5,y=bottom;
+    for(let i=0;i<=index;i++){
+      x=5+(w-10)*i/END;
+      if(mode==='gates')ctx.lineTo(x,y);
+      y=bottom-values[i].value*(bottom-top)/max;
+      ctx.lineTo(x,y);
+    }
+    const ratio=canvas.width/canvas.clientWidth;
+    ctx.setLineDash(dashed?[4*ratio,4*ratio]:[]);
+    ctx.strokeStyle=color;ctx.lineWidth=ratio*1.7;ctx.stroke();ctx.setLineDash([]);
+    if(!dashed){
+      ctx.lineTo(x,bottom);ctx.lineTo(5,bottom);ctx.closePath();
+      const fill=ctx.createLinearGradient(0,0,0,h);
+      fill.addColorStop(0,MINT+'41');fill.addColorStop(1,MINT+'07');ctx.fillStyle=fill;ctx.fill();
+    }
+    ctx.beginPath();ctx.arc(x,y,Math.min(4.5,3*ratio),0,TAU);ctx.fillStyle=color;ctx.fill();
+  }
+  if(reference)curve(reference.frames,'#cbb1ff',true);
+  curve(frames,MINT,false);
+}
+</script>
+<script>"use strict";
+const $=id=>document.getElementById(id),modes=Object.keys(experiments);
+const shapes={
+ pin:'<path d="m15 3 6 6m-7-5-5 5-4 1-1 1 9 9 1-1 1-4 5-5M8 16l-6 6"/>',
+ twins:'<circle cx="8" cy="12" r="6"/><circle cx="16" cy="12" r="6"/>',
+ rotors:'<path d="M20 12a8 8 0 1 1-2-5.4M18 2v5h-5"/><circle cx="12" cy="12" r="2.6"/>',
+ gates:'<path d="M21 12v5l-9 5-9-5V7l9-5 4 2M12 12l9-9M16 3h5v5"/>',
+ mix:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/>',
+ ink:'<path d="m4 18 9-9M3 12l6-6M11 20l4-4M17 2l1.4 3.6L22 7l-3.6 1.4L17 12l-1.4-3.6L12 7l3.6-1.4z"/>',
+ mute:'<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>',
+ sound:'<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 4q8 8 0 16"/>',
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/>',
+ table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m5 20 10-10 6 6"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01m9 9h.01M12 12h.01m4.5-4.5h.01m-9 9h.01" stroke-width="2.6"/>',
+ expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',
+ collapse:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
+ restart:'<path d="M3.5 10a8.7 8.7 0 1 1 1.8 8M3.5 4v6h6"/>',
+ play:'<path d="M7 4 20 12 7 20Z" fill="currentColor" stroke-width="1.4"/>',
+ pause:'<path d="M8.5 5v14m7-14v14" stroke-width="3.6"/>',
+ step:'<path d="m5 5 10 7-10 7z" fill="currentColor" stroke-width=".8"/><path d="M18 5v14" stroke-width="2.5"/>',
+ loop:'<path d="M3 11V9a4 4 0 0 1 4-4h13l-3-3M21 13v2a4 4 0 0 1-4 4H4l3 3M17 8l3-3M7 16l-3 3"/>',
+ book:'<path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5Q17 3 12 6v14"/>',
+ bulb:'<path d="M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 6 0 1 1 14 0c0 4-4 4-4 7"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>'
+};
+function icon(key){return '<svg aria-hidden="true" viewBox="0 0 24 24">'+shapes[key]+'</svg>';}
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const findings={
+ twins:'Across seeds 1–24, a 0.1° change took a median 2.82 s to reach 1 m RMS separation. At 0.001° the median was 4.69 s. The zero-offset control stayed together. Try seed 17 and then seed 42.',
+ rotors:'With the default setup across seeds 1–24 in Chrome and Node, combined kinetic energy stayed within 0.002% of its start over 15 seconds. Watch how much energy moves between the balls and the walls while that total barely changes.',
+ gates:'With one side missing, the sixth ball crossed in a median 6.0 s at 1× and 10.3 s at 0.5× in Chrome. The slower walls cleared all twelve balls much more often by 15 s. Try widening the openings to see how this changes.',
+ mix:'With 144 balls across seeds 1–24, local balance after 3 s averaged 58% with collisions and 77% without. By 15 s both averaged about 77–79%. The early result held in every pair of runs in Chrome and Node.',
+ ink:'With spring strength at zero, the paths between walls become straight. Increase it to curve the paths, or stop the walls to isolate the repeating geometry. A long exposure retains earlier paths after the walls have moved.'
+};
+const labels={
+  twins:['rms_m','first_rms_1m_s','furthest_m'],rotors:['disk_J','wall_J','change_pct'],
+  gates:['cleared','first_s','sixth_s'],mix:['balance_pct','impacts','mean_speed_m_s'],
+  ink:['mean_speed_m_s','impacts','radius_m']
+};
+const fmt=(v,d=2,unit='')=>v===undefined?'—':v.toFixed(d)+unit;
+const times=v=>fmt(v,2,' s');
+const extraFormat={
+ twins:[times,v=>fmt(v,2,' m')],rotors:[v=>fmt(v,1,' J'),v=>Math.abs(v)<.00005?'0.0000%':fmt(v,4,'%')],
+ gates:[times,times],mix:[v=>v.toLocaleString('en-US'),v=>fmt(v,2,' m/s')],ink:[v=>v.toLocaleString('en-US'),v=>fmt(v,2,' m')]
+};
+
+let mode='twins',params,trial,reference=null,seed=42,index=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let looping=true,previous=null,carry=0,toastTimer,context,audible=false,lastTone=-1;
+function flash(message){
+  clearTimeout(toastTimer);$('toast').textContent=message;
+  toastTimer=setTimeout(()=>$('toast').textContent='',3000);
+}
+function fill(el){
+  el.style.setProperty('--fill',100*(+el.value-el.min)/(el.max-el.min)+'%');
+}
+function draw(){
+  const f=trial.frames[index],spec=experiments[mode];
+  const measurement=v=>fmt(v,spec.digits,(spec.unit==='%'?'':' ')+spec.unit);
+  if(reference)$('refValue').textContent=measurement(reference.to(index).value);
+  paint($('scene'),trial,index);plot($('chart'),trial,index,reference);
+  $('time').textContent=times(index/FPS);
+  $('scrub').value=index;fill($('scrub'));
+  $('scrub').setAttribute('aria-valuetext',times(index/FPS));
+  $('reading').textContent=measurement(f.value);
+  $('first').textContent=extraFormat[mode][0](f.first);
+  $('second').textContent=extraFormat[mode][1](f.second);
+  $('step').disabled=index===END;
+}
+function seek(target){
+  index=clamp(Math.round(target),0,END);trial.to(index);
+  previous=null;carry=0;draw();
+}
+function rebuild(at=0){
+  trial=new Trial(mode,params,seed);
+  $('seed').value=seed;
+  if(reference){
+    const diff=[];
+    if(seed!==reference.seed)diff.push('seed '+reference.seed);
+    for(const [key,label,unit] of experiments[mode].controls){
+      const v=reference.params[key];
+      if(v!==params[key])diff.push(label.toLowerCase()+' '+(unit==='toggle'?(v?'on':'off'):v+unit));
+    }
+    $('refSetup').textContent='Pinned · '+(diff.join(', ')||'same setup');
+  }
+  seek(at);
+}
+function pin(value){
+  reference=value;$('reference').hidden=!value;
+  $('pin').setAttribute('aria-pressed',!!value);
+  $('pin').querySelector('span').textContent=value?'Unpin':'Pin run';
+  $('pin').title=value?'Remove the reference run':'Keep this run on the graph';
+  $('refSetup').textContent='Pinned · same setup';
+}
+$('pin').onclick=()=>{pin(reference?null:trial);draw();};
+function run(on){
+  playing=on;
+  if(on&&index===END)seek(0);
+  previous=null;document.body.classList.toggle('paused',!on);
+  $('state').textContent=on?'Playing':'Paused';
+  const name=on?'Pause':'Play';
+  $('play').innerHTML=icon(on?'pause':'play');$('play').title=name+' (Space)';
+  $('play').setAttribute('aria-label',name);
+}
+function makeControl([key,name,unit,range]){
+  const row=document.createElement('div'),label=document.createElement('label');
+  const input=document.createElement('input'),out=document.createElement('output');
+  row.className='row';label.textContent=name;input.id='param-'+key;label.htmlFor=input.id;out.htmlFor=input.id;
+  row.append(label);$('controls').append(row);
+  if(unit==='toggle'){
+    input.type='checkbox';input.checked=params[key];row.append(input);
+    input.onchange=()=>{params[key]=input.checked;rebuild(playing?0:index);};
+    return;
+  }
+  const list=range.length>3;
+  input.type='range';input.min=list?0:range[0];input.max=list?range.length-1:range[1];
+  input.step=list?1:range[2];input.value=list?range.indexOf(params[key]):params[key];
+  function reflect(){
+    out.textContent=(list?params[key]:params[key].toFixed(range[2]<.5?2:range[2]<1?1:0))+unit;
+    input.setAttribute('aria-valuetext',out.textContent);fill(input);
+  }
+  function update(commit){
+    params[key]=list?range[input.valueAsNumber]:input.valueAsNumber;
+    reflect();
+    if(!commit&&!playing&&index>0&&mode==='mix')return;
+    if(key==='exposure'&&!reference){trial.params.exposure=params.exposure;draw();}
+    else if(trial.params[key]!==params[key])rebuild(playing&&key!=='exposure'?0:index);
+  }
+  input.oninput=()=>update(false);
+  input.onchange=()=>update(true);
+  reflect();row.append(out);$('controls').append(input);
+}
+function select(next,values=defaults(next),at=0){
+  pin(null);
+  mode=next;params=values;
+  const spec=experiments[mode];
+  for(const tab of $('modes').children)tab.setAttribute('aria-pressed',tab.dataset.mode===mode);
+  $('index').textContent='Experiment 0'+(modes.indexOf(mode)+1)+' / 0'+modes.length;
+  $('title').textContent=spec.title;$('summary').textContent=spec.intro;
+  $('metric').textContent=spec.chart;
+  $('firstLabel').textContent=spec.extras[0];$('secondLabel').textContent=spec.extras[1];
+  $('note').textContent=spec.note;
+  $('legend').replaceChildren();
+  spec.key.forEach((name,i)=>{
+    const item=document.createElement('span');
+    if(mode==='twins'&&i===1)item.className='hollow';
+    if(mode==='ink')item.className='rainbow';
+    item.append(document.createElement('i'),name);$('legend').append(item);
+  });
+  $('controls').replaceChildren();spec.controls.forEach(makeControl);
+  document.querySelector('aside').scrollTop=0;
+  rebuild(at);
+}
+for(const key of modes){
+  const b=document.createElement('button');
+  b.innerHTML=icon(experiments[key].icon);b.append(experiments[key].title);
+  b.dataset.mode=key;b.onclick=()=>{if(key!==mode)select(key);};$('modes').append(b);
+}
+$('reset').onclick=()=>{seed=42;select(mode);};
+$('shuffle').onclick=()=>{seed=1+Math.floor(Math.random()*99999);rebuild(playing?0:index);};
+$('seed').onchange=()=>{
+  if($('seed').value&&$('seed').validity.valid)seed=$('seed').valueAsNumber;
+  rebuild(playing?0:index);
+};
+$('seed').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+$('scrub').oninput=e=>{run(false);seek(e.target.valueAsNumber);};
+$('chart').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect(),inset=5*rect.width/e.currentTarget.width;
+  run(false);seek(END*(e.clientX-rect.left-inset)/(rect.width-inset*2));
+};
+$('play').onclick=$('scene').onclick=()=>run(!playing);
+$('restart').onclick=()=>{seek(0);run(true);};
+$('step').onclick=()=>{run(false);seek(index+1);};
+$('loop').onclick=()=>{looping=!looping;$('loop').setAttribute('aria-pressed',String(looping));};
+$('focus').onclick=()=>{
+  const on=document.body.classList.toggle('focus');
+  $('focus').setAttribute('aria-pressed',on);$('focus').innerHTML=icon(on?'collapse':'expand');
+  $('focus').title=(on?'Exit focus view':'Focus view')+' (F)';
+};
+// Number of complete clearances by 15 s in trials-chrome.csv, grouped by speed.
+const clearances=[[0,0,0],[22,24,24],[4,17,24],[0,13,23],[0,10,22]];
+clearances.forEach((row,i)=>{
+  const tr=document.createElement('tr'),th=document.createElement('th'),motor=i/2;
+  th.scope='row';th.textContent=motor+'×';tr.append(th);
+  row.forEach((v,j)=>{
+    const td=document.createElement('td'),button=document.createElement('button'),open=j+1;
+    button.style.setProperty('--level',.055+.36*v/24);
+    button.textContent=v;
+    button.setAttribute('aria-label',motor+'×, '+open+' open. '+v+' full clearances. Load trial');
+    button.onclick=()=>{
+      $('guide').close();run(false);select('gates',{...defaults('gates'),motor,open},END);
+    };
+    td.append(button);tr.append(td);
+  });
+  $('mapBody').append(tr);
+});
+$('about').onclick=$('help').onclick=()=>{
+  $('gateMap').hidden=mode!=='gates';
+  $('guideTitle').textContent=experiments[mode].question;$('method').textContent=experiments[mode].method;
+  $('finding').textContent=findings[mode];
+  $('next').textContent='Next experiment · '+experiments[modes[(modes.indexOf(mode)+1)%modes.length]].title;
+  $('guide').showModal();
+};
+$('next').onclick=()=>{$('guide').close();select(modes[(modes.indexOf(mode)+1)%modes.length]);};
+$('close').onclick=()=>$('guide').close();
+$('guide').onclose=()=>{previous=null;};
+$('sound').onclick=async()=>{
+  try{
+    if(!context)context=new AudioContext();
+    if(context.state==='suspended')await context.resume();
+    audible=!audible;$('sound').setAttribute('aria-pressed',audible);
+    $('sound').innerHTML=icon(audible?'sound':'mute');
+  }catch{flash('This browser could not start audio.');}
+};
+function tone(hits){
+  // Map impact counts to a pentatonic scale. Limit onset rate for dense crowds.
+  if(!audible||context.currentTime-lastTone<.085)return;
+  const t=lastTone=context.currentTime,o=context.createOscillator(),g=context.createGain();
+  o.frequency.value=[293.66,329.63,440,493.88,587.33,659.25,880,987.77][hits%8];
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.037,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.27);
+  o.connect(g).connect(context.destination);o.start(t);o.stop(t+.28);
+}
+
+function menu(open){$('menu').hidden=!open;$('export').setAttribute('aria-expanded',open);}
+$('export').onclick=()=>menu($('menu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.anchor'))menu(false);});
+function download(blob,name){
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+$('png').onclick=()=>{
+  menu(false);
+  const canvas=document.createElement('canvas'),name='kinetic-'+mode+'-'+seed+'-'+index+'.png';
+  canvas.width=canvas.height=2160;paint(canvas,trial,index,true);
+  canvas.toBlob(blob=>{if(blob)download(blob,name);});
+};
+$('csv').onclick=()=>{
+  menu(false);trial.to(END);
+  const header=['mode','seed',...Object.keys(params),'time_s',...labels[mode]];
+  const body=trial.frames.map((f,i)=>[mode,seed,...Object.values(params),(i/FPS).toFixed(6),f.value,f.first,f.second].join(','));
+  download(new Blob([[header.join(','),...body].join('\r\n')],{type:'text/csv'}),'kinetic-'+mode+'-'+seed+'.csv');
+};
+$('link').onclick=async()=>{
+  menu(false);
+  const hash=new URLSearchParams({mode,seed,...params,frame:index});
+  const url=new URL(location.href);url.hash=hash;
+  try{
+    await navigator.clipboard.writeText(url.href);
+    flash(url.protocol==='file:'?'Link copied for this local file.':'Trial link copied.');
+  }catch{window.prompt('Copy this trial link',url.href);}
+};
+function loadTrial(){
+  const data=new URLSearchParams(location.hash.slice(1)),key=data.get('mode');
+  if(!modes.includes(key)){select('twins');return;}
+  const p=defaults(key);
+  for(const [k,,unit,range] of experiments[key].controls){
+    if(!data.has(k))continue;
+    if(unit==='toggle'){p[k]=data.get(k)==='true';continue;}
+    const v=Number(data.get(k));
+    if(range.length>3?range.includes(v):
+       v>=range[0]&&v<=range[1]&&Math.abs((v-range[0])/range[2]-Math.round((v-range[0])/range[2]))<1e-6){
+      p[k]=Number(v.toFixed(4));
+    }
+  }
+  seed=clamp(Math.round(+data.get('seed')||42),1,99999);
+  run(false);select(key,p,+data.get('frame')||0);
+}
+window.addEventListener('hashchange',loadTrial);
+document.addEventListener('keydown',e=>{
+  if($('guide').open||e.altKey||e.ctrlKey||e.metaKey)return;
+  const key=e.key.toLowerCase();
+  if(key==='escape'){
+    if(!$('menu').hidden)menu(false);
+    else if(document.body.classList.contains('focus'))$('focus').click();
+    return;
+  }
+  if(e.target.matches('input[type=number],select')||e.repeat&&key!=='.')return;
+  if(key===' '&&!e.target.matches('input[type=checkbox],button:focus-visible')){e.preventDefault();run(!playing);}
+  if(key==='r')$('restart').click();
+  if(key==='.')$('step').click();
+  if(key==='f')$('focus').click();
+  if(key==='?')$('help').click();
+});
+function animate(now){
+  if(playing&&!document.hidden&&!$('guide').open){
+    if(previous!==null){
+      carry+=Math.min(.1,(now-previous)/1000)*FPS*Number($('rate').value);
+      if(carry>=1){
+        const whole=Math.floor(carry);carry-=whole;
+        if(index===END)seek(0);
+        else{
+          const hits=trial.frames[index].hits;
+          index=Math.min(END,index+whole);
+          const f=trial.to(index);
+          if(f.hits>hits)tone(f.hits);
+          draw();
+          if(index===END&&!looping)run(false);
+        }
+      }
+    }
+    previous=now;
+  }
+  requestAnimationFrame(animate);
+}
+document.addEventListener('visibilitychange',()=>{previous=null;});
+const observer=new ResizeObserver(()=>{fit($('scene'));fit($('chart'));draw();});
+observer.observe($('scene'));observer.observe($('chart'));
+fit($('scene'));fit($('chart'));loadTrial();run(playing);requestAnimationFrame(animate);
+</script>
+</body>
+</html>

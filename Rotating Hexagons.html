@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101316">
+<title>Kinetic · Physics sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M29 12V24L16 31 3 24V8L16 1 24 5M23 13V20L16 24 9 20V12L16 8' fill='none' stroke='%235ae2bf' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--surface:#181c20;--border:#30353b;--muted:#a5adb6;--accent:#66e4c0;--ink:#f3f6f8;--mono:"Cascadia Mono",Consolas,monospace;--pad:25px;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#0e1114}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:68px minmax(0,1fr);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button,input,select,canvas{-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;cursor:pointer;font-weight:500;font-size:.875rem;padding:0;white-space:nowrap;border-radius:8px;transition:background .14s,color .14s,border-color .14s}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):active{filter:brightness(.88)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none;display:block}
+header,.header-actions,.brand,.stage-top,.stage-actions,.status,.control-head,.dialog-head,.group-title,.setting-title,.hrow,.number,.menu-item,#rates,#transport{display:flex;align-items:center}
+header{background:#15181c;border-bottom:1px solid var(--border);padding:0 24px;gap:18px;z-index:5}
+.brand{font-weight:650;font-size:1.4375rem;letter-spacing:-.85px;gap:10px}
+.logo{width:34px;height:37px;stroke-width:2.4;color:var(--accent)}
+.logo circle{fill:currentColor;stroke:none}
+.subtitle{padding-left:18px;border-left:1px solid #373c42;font-size:.9375rem;color:var(--muted)}
+.header-actions{margin-left:auto;gap:10px}
+.box{border:1px solid #383e45;background:#21262c;font-weight:500;min-height:37px;padding:0 13px}
+.box:hover{background:#2a3037;border-color:#50565c}
+.box svg{width:17px;color:#c8cfd6}
+#presets{gap:11px;max-width:230px}
+#presetName{overflow:hidden;text-overflow:ellipsis}
+#presets svg:last-child{width:15px}
+#save{background:transparent}
+#save:hover,.plain:hover,.plain[aria-pressed=true],.plain[aria-expanded=true]{background:#ffffff0f;color:white}
+.plain{color:#bec5cd;width:36px;height:36px}
+.plain svg{width:20px;height:20px}
+.menu-anchor{position:relative}
+.menu{position:absolute;top:calc(100% + 10px);right:0;width:227px;padding:6px;background:#21262c;border:1px solid #3a4047;border-radius:12px;box-shadow:0 12px 46px #0007;max-height:60dvh;overflow:auto}
+.menu button{padding:9px 10px;justify-content:flex-start;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;gap:10px}
+.menu button:hover{background:#ffffff0c}
+.menu-item button[aria-pressed=true]{color:var(--accent)}
+.menu-item button span{flex:1}
+.menu-item .remove{width:34px;flex:none}
+.menu-item .remove:hover{color:#ff7c80}
+.menu h3{padding:7px 10px;color:var(--muted);font-size:.8125rem;font-weight:500}
+.menu .mine{margin-top:4px;border-top:1px solid #3a4047}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,27.6vw,426px)}
+#stage{position:relative;min-height:0;overflow:hidden;isolation:isolate;background:#0e1114;user-select:none;--foot:82px}
+#scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.stage-top{position:absolute;top:17px;left:25px;right:21px;justify-content:space-between;pointer-events:none}
+.stage-actions,.status,#transport,#meters{color:#d6dbe1}
+.stage-actions{gap:6px;pointer-events:auto}
+.stage-actions .plain[aria-pressed=true]{color:var(--accent)}
+.status{gap:15px;font-size:.875rem;font-weight:500;color:#cad0d6}
+#state{display:flex;align-items:center;gap:8px}
+#state:before{content:"";height:7px;width:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 9px #60eac050}
+.paused #state:before{background:#ffcd69;box-shadow:none}
+#clock{padding-left:15px;border-left:1px solid #ffffff29;font: .875rem/1.05 var(--mono);color:#adb7c0}
+#transport{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);gap:9px;padding:9px 12px 9px 10px;border:1px solid #ffffff20;background:#1a1e23f2;box-shadow:0 5px 24px #0004;border-radius:18px;transition:opacity .22s}
+#play{width:42px;height:42px;background:var(--accent);color:#0d2923;border-radius:50%}
+#play:hover,.primary:hover{background:#96f4d8}
+#play svg{width:21px;height:21px;stroke-width:2.3}
+.rule{width:1px;height:24px;background:#363c42;margin:0 4px}
+#rates{gap:2px}
+#rates button{color:var(--muted);height:33px;min-width:44px;padding:0 9px;font-size:.875rem;font-variant-numeric:tabular-nums}
+#rates button[aria-pressed=true]{background:#30373d;color:#fff}
+#rates button:hover{color:white}
+#meters{position:absolute;left:22px;top:68px;width:196px;font-size:.8125rem;background:#191d22ec;border:1px solid #ffffff19;border-radius:12px;padding:12px;pointer-events:none}
+#meters div{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#b9c1cb}
+#meters div+div{margin-top:6px}
+#meters strong{color:white;font: .8125rem var(--mono)}
+#plot{width:100%;height:40px;margin:8px 0}
+body.focus header,body.focus aside{display:none}
+body.focus,body.focus main{display:block}
+body.focus main{height:100%}
+body.focus #stage{height:100%;width:100%;--foot:0px}
+.focus .stage-top{transition:opacity .25s}
+.focus.idle #stage{cursor:none}
+.focus.idle #transport,.focus.idle .stage-top{opacity:0;pointer-events:none}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--surface);border-left:1px solid var(--border);min-width:0}
+.control-head{justify-content:space-between;padding:22px var(--pad) 15px}
+h1{font-size:1.25rem;font-weight:600;letter-spacing:-.55px}
+.text{gap:6px;color:var(--muted);font-size:.875rem}
+.text svg{width:16px}
+.text:hover{color:var(--ink)}
+nav{display:flex;align-items:stretch;padding:0 12px;border-bottom:1px solid var(--border)}
+nav button{display:flex;flex:1;gap:6px;color:var(--muted);height:43px;border-radius:0;position:relative}
+nav svg{width:17px}
+nav button[aria-pressed=true]{color:var(--accent)}
+nav button[aria-pressed=true]:after{content:"";height:2px;position:absolute;bottom:-1px;left:6px;right:6px;background:currentColor}
+nav button:hover{color:var(--ink)}
+#panel{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#424a52 transparent;padding:0 var(--pad) 25px;flex:1}
+#panel:focus{outline:none}
+.group{padding:21px 0 22px;border-bottom:1px solid var(--border)}
+.group:last-child{border:0}
+.group-title{gap:9px;margin:0 0 17px}
+.group-title>svg{color:var(--accent);width:20px;height:20px}
+h2{font-size:1rem;font-weight:600;letter-spacing:-.25px}
+.info{color:#929ca6;width:22px;height:22px;margin-left:-3px}
+.info svg{width:16px;height:16px}
+.info:hover{color:white}
+.setting-title,.hrow{justify-content:space-between;gap:10px;font-size:.9rem;color:#d1d7dd}
+.setting+.setting,.setting+.hrow,.hrow+.hrow,.hrow+.setting,.chips+.setting,.chips+.hrow,.hint+.setting,.hint+.hrow,.hrow+.hint,.setting+.hint{margin-top:14px}
+.number{padding:0 8px;gap:4px;background:#101317;border:1px solid #343a41;border-radius:7px;color:#f0f4f8;height:29px;font:.875rem var(--mono);cursor:text}
+.number:focus-within{border-color:var(--accent)}
+.number input{width:4.3ch;border:0;background:none;outline:0;text-align:center;-moz-appearance:textfield;appearance:textfield;padding:0}
+.number input::-webkit-inner-spin-button,.number input::-webkit-outer-spin-button{appearance:none;margin:0}
+.number small{font: .8125rem "Segoe UI",system-ui,sans-serif;color:#a7b0b9}
+input[type=range]{appearance:none;display:block;width:100%;margin:4px 0 -4px;height:20px;background:transparent;cursor:pointer;--track:linear-gradient(90deg,var(--accent) 0 var(--p),#3a4149 var(--p) 100%)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--track)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--accent);margin-top:-5px;box-shadow:0 0 0 2px #18201f}
+input[type=range]::-moz-range-thumb{height:14px;width:14px;background:var(--accent);border-radius:50%;border:none}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #66e4c024}
+input[type=range]:disabled{opacity:.45;cursor:default}
+input[type=checkbox]{margin:0;appearance:none;cursor:pointer;display:flex;align-items:center;width:36px;height:21px;border-radius:16px;background:#414850;transition:background .15s}
+input[type=checkbox]:before{content:"";margin-left:3px;width:15px;height:15px;background:#eef1f3;border-radius:50%;transition:transform .16s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked:before{transform:translateX(15px);background:#14332b}
+.hrow{min-height:28px}
+.hrow label{flex:1}
+.hrow select{font-size:.875rem;appearance:none;background:#101317;border:1px solid #343a41;border-radius:7px;padding:5px 28px 5px 10px;cursor:pointer}
+.sel{position:relative;display:flex;align-items:center}
+.sel svg{position:absolute;right:7px;pointer-events:none;width:14px}
+input[type=color]{background:#101317;cursor:pointer;padding:3px;width:55px;height:29px;border:1px solid #414851;border-radius:7px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border-radius:4px;border:0}
+.hint{font-size:.875rem;line-height:1.55;color:#a9b2bb}
+.group-title+.hint{margin-top:-5px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+.chips button{width:32px;height:32px;border:1px solid transparent}
+.chips button:before{content:"";width:17px;height:17px;background:var(--dot);border-radius:50%}
+.chips button:hover{background:#ffffff08}
+.chips button[aria-pressed=true]{border-color:#99a5af;background:#ffffff0a}
+.group>.box{margin-top:16px;width:100%}
+dialog{border:1px solid #3a4147;border-radius:18px;width:min(428px,92vw);background:#1b2025;color:white;padding:23px;box-shadow:0 20px 70px #0006;max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#0506089c;backdrop-filter:blur(4px)}
+.dialog-head{justify-content:space-between;margin-bottom:14px}
+.dialog-head h2{font-size:1.125rem}
+#close{margin:-6px}
+#dialogBody{color:#cbd2da;line-height:1.55}
+#dialogBody p+p{margin-top:12px}
+#dialogBody input{background:#111518;border:1px solid #424950;border-radius:7px;width:100%;padding:9px 12px;margin-top:8px}
+#dialogBody .actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:20px}
+.primary{background:var(--accent);color:#10241e;font-weight:600;padding:9px 16px}
+#dialogBody .hrow{border-top:1px solid var(--border);padding-top:10px}
+#dialogBody p+.hrow{margin-top:18px}
+kbd{padding:1px 8px;font:.8125rem/1.55 var(--mono);background:#111418;border:1px solid #373f47;border-radius:5px}
+#toast{position:fixed;pointer-events:none;opacity:0;bottom:102px;left:50%;transform:translateX(-50%);transition:opacity .16s;border-radius:10px;padding:10px 16px;border:1px solid #ffffff22;background:#22282e;box-shadow:0 6px 18px #0003;font-size:.875rem;z-index:6}
+#toast.show{opacity:1}
+@media (max-height:899px){
+ .group{padding-block:17px 18px}.control-head{padding-block:15px 9px}.group-title{margin-bottom:12px}.setting+.setting{margin-top:11px}
+ #transport{bottom:15px}
+}
+@media (min-width:801px) and (max-height:799px){
+ .group{padding-block:13px 14px}.group-title{margin-bottom:9px}.setting+.setting{margin-top:9px}
+}
+@media (max-width:1050px){
+ :root{--pad:20px}.subtitle{display:none}header{padding:0 17px}.stage-top{left:17px;right:14px;top:12px}
+ nav{padding-inline:6px}nav button{gap:4px}
+}
+@media (max-width:800px) and (orientation:portrait), (max-width:685px){
+ :root{--pad:20px}body{grid-template-rows:55px minmax(0,1fr)}header{padding:0 13px;gap:6px}
+ .brand{font-size:1.1875rem;gap:6px}.logo{width:27px}.header-actions{gap:3px}
+ #save span,#presets svg:first-child{display:none}#presets{gap:6px;max-width:35vw;padding:0 9px}
+ #save{width:34px;padding:0;border:0}.header-actions .plain{width:32px}
+ #presetMenu{position:fixed;right:15px;top:53px}
+ main{grid-template-columns:100%;grid-template-rows:minmax(205px,52%) minmax(0,1fr)}
+ aside{border-left:0;border-top:1px solid var(--border)}
+ .stage-top{top:5px;left:13px;right:9px}.status{font-size:.8125rem;gap:9px}#clock{font-size:.8125rem;padding-left:9px}
+ #stage{--foot:55px}#transport{bottom:9px;border-radius:14px;gap:5px;padding:5px 8px}
+ #play{width:34px;height:34px}#transport .plain{width:30px;height:30px}
+ #rates button{min-width:32px;padding:0 7px;font-size:.8125rem;height:29px}
+ .control-head{display:none}nav{padding:0 9px}nav button{height:45px}#panel{padding-bottom:38px}
+ .group{padding:16px 0 20px}.group-title{margin-bottom:10px}
+ #meters{top:46px;left:9px;width:166px;padding:8px;font-size:.75rem}#meters strong{font-size:.75rem}
+ #toast{bottom:auto;top:60px;width:max-content;max-width:94vw}
+ .mobile-reset{display:flex}
+}
+@media (min-width:801px), (orientation:landscape) and (min-width:686px){.mobile-reset{display:none}}
+@media (max-width:900px) and (orientation:landscape) and (min-width:686px){
+ main{grid-template-columns:minmax(0,1fr) 312px}body{grid-template-rows:50px minmax(0,1fr)}
+ nav button svg{display:none}#transport{gap:3px;padding:5px;bottom:7px}#rates button{min-width:35px;padding:0 5px}#play{width:33px;height:33px}#stage{--foot:51px}
+}
+@media (max-width:363px){#rates button{padding:0 4px}#presets{max-width:29vw}.brand{font-size:1.0625rem}nav svg{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" aria-hidden="true" viewBox="0 0 36 38">
+    <path d="M32 15v12L18 35 4 27V11l14-8 8 4M25 16v7l-7 4-7-4v-8l7-4 3 1.7"/><circle cx="31.5" cy="10" r="2.9"/></svg>Kinetic</div>
+  <span class="subtitle">Physics sandbox</span>
+  <div class="header-actions">
+    <div class="menu-anchor"><button class="box" id="presets" aria-haspopup="true" aria-expanded="false" title="Choose preset"><i data-icon="layers"></i><span id="presetName">Balanced</span><i data-icon="chevron"></i></button>
+      <div id="presetMenu" class="menu" hidden></div>
+    </div>
+    <button class="box" id="save" title="Save preset" aria-label="Save preset"><i data-icon="bookmark"></i><span>Save preset</span></button>
+    <div class="menu-anchor"><button class="plain" id="files" aria-label="Import or export" aria-haspopup="true" aria-expanded="false" title="Import or export"><i data-icon="download"></i></button>
+      <div id="fileMenu" class="menu" hidden>
+        <button id="snapshot"><i data-icon="camera"></i>Save image</button>
+        <button id="export"><i data-icon="download"></i>Export settings</button>
+        <button id="import"><i data-icon="upload"></i>Import settings</button>
+      </div>
+    </div>
+    <input type="file" hidden accept="application/json,.json" id="jsonFile">
+    <button id="help" class="plain" title="Help & shortcuts (?)" aria-label="Help and shortcuts"><i data-icon="help"></i></button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Simulation">
+    <canvas id="scene" aria-label="Balls bouncing inside rotating polygon walls. Drag a ball in the direction you want to launch it."></canvas>
+    <div class="stage-top">
+      <div class="status"><span id="state">Running</span><span id="clock">00:00.0</span></div>
+      <div class="stage-actions">
+        <button class="plain" id="stats" title="Live measurements (M)" aria-label="Live measurements" aria-pressed="false"><i data-icon="activity"></i></button>
+        <button class="plain" id="expand" title="Full screen (F)" aria-label="Full screen"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div id="meters" hidden>
+      <div><span>Kinetic energy</span><strong id="energy"></strong></div>
+      <canvas id="plot" width="320" height="74" aria-label="Recent kinetic energy"></canvas>
+      <div><span>Mean speed</span><strong id="speed"></strong></div>
+      <div><span>Mean spin</span><strong id="rpm"></strong></div>
+      <div><span>Impacts</span><strong id="hits"></strong></div>
+    </div>
+    <div id="transport" role="group" aria-label="Playback controls">
+      <button id="restart" aria-label="Restart" title="Restart (R)" class="plain"><i data-icon="reset"></i></button>
+      <button id="play" aria-label="Pause" title="Pause (Space)"><i data-icon="pause"></i></button>
+      <button id="step" aria-label="Step forward" title="Step forward (.)" class="plain"><i data-icon="step"></i></button>
+      <span class="rule"></span>
+      <div id="rates" aria-label="Playback speed">
+        <button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="2">2×</button>
+      </div>
+    </div>
+  </section>
+  <aside aria-label="Controls">
+    <div class="control-head"><h1>Controls</h1><button id="reset" class="text"><i data-icon="reset"></i>Reset all</button></div>
+    <nav id="tabs" aria-label="Settings category">
+      <button data-tab="Physics" aria-pressed="true"><i data-icon="sliders"></i>Physics</button>
+      <button data-tab="Balls"><i data-icon="balls"></i>Balls</button>
+      <button data-tab="Walls"><i data-icon="polygon"></i>Walls</button>
+      <button data-tab="View"><i data-icon="eye"></i>View</button>
+    </nav>
+    <div id="panel" tabindex="0" aria-label="Settings"></div>
+  </aside>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close" class="plain"><i data-icon="close"></i></button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script>"use strict";
+// Screen coordinates: x right, y down, positive angles clockwise.
+// A disk has inertia I = m r² / 2. Time in seconds, distance in drawing units.
+const TAU = 2 * Math.PI, DEG = Math.PI / 180, PX = 515 / 9.81, H = 1 / 360;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const colors = ['#d047ff','#52f27c','#ff405c','#4c9bff','#ffdf48','#4ce9e7','#ff944f','#fa76b2'];
+const initial = [
+  [23.355,28.633,-35.795,57.421], [-25.297,26.833,150.549,112.799],
+  [37.69,5.686,18.927,123.198], [53.059,22.458,128.7481,121.9123],
+  [37.947,42.931,24.519,71.828]
+];
+const ballSpec = i => ({mass:1, color:colors[i%colors.length], speed:1, spin:0, size:1, heading:0});
+function baseConfig() {
+  return {
+    pairFriction:.12, wallFriction:.16, pairBounce:.88, wallBounce:.88,
+    gravity:9.81, direction:0, drag:.06, spinDrag:.10,
+    count:5, radius:10, launch:1, spin:0, seed:0, colliding:true,
+    balls:Array.from({length:24}, (_,i)=>ballSpec(i)),
+    sides:6, rings:4, thickness:1.75, motor:1,
+    walls:[1,-.9,.75,-.6].map((omega,i)=>({
+      omega, angle:[-60,-45,-157.5,0][i], open:i===3?0:1, enabled:true, distance:[80,150,230,310][i]
+    })),
+    background:'#0e1114', stroke:'#c4cbd1', grid:true, trails:true, trailTime:.34,
+    spinMarks:true, vectors:false, impacts:false, glow:true, stats:false,
+    gravityArrow:false, vectorScale:1, zoom:1
+  };
+}
+// Configurations include only inputs. Recreating one reproduces its starting state.
+const presets = {
+  'Balanced': {},
+  'Original video': {pairFriction:0,wallFriction:0,grid:false,spinMarks:false,glow:false,trails:false,
+    background:'#1a1a1a',stroke:'#d5d5d5',balls:['#cb29f9','#54ff6f','#ec2f4a','#5398f9','#f9dc4b'].map(color=>({color}))},
+  'High friction': {pairFriction:.85,wallFriction:.95,pairBounce:.62,wallBounce:.66,motor:1.35,spin:8,count:8,seed:124},
+  'Zero gravity': {gravity:0,drag:0,count:10,seed:102,launch:2.2,trailTime:.55,pairFriction:.03,wallFriction:.02},
+  'Pinball': {count:14,radius:8,pairBounce:.96,wallBounce:.94,motor:1.7,sides:8,impacts:true,seed:84,launch:1.7},
+  'Momentum transfer': {count:5,gravity:0,drag:0,spinDrag:0,rings:1,motor:0,pairBounce:1,wallBounce:1,pairFriction:0,wallFriction:0,seed:-1,glow:false,trailTime:.2}
+};
+function seeded(seed) {
+  let state = seed>>>0;
+  return () => ((state = (Math.imul(1664525,state)+1013904223)>>>0) / 4294967296);
+}
+
+class Ring {
+  constructor(i,cfg) {
+    this.i=i;
+    this.r=cfg.walls[i].distance;
+    this.spec=cfg.walls[i];
+    this.angle=this.spec.angle*DEG;
+    this.apothem=this.r*Math.cos(Math.PI/cfg.sides);
+    this.half=this.r*Math.sin(Math.PI/cfg.sides);
+    this.round=cfg.thickness/2;
+    this.faces=[];
+    this.skip=i===3?0:Math.min(cfg.sides-1,this.spec.open);
+    for(let j=this.skip;j<cfg.sides;j++){
+      const a=j*TAU/cfg.sides;
+      this.faces.push({cos:Math.cos(a),sin:Math.sin(a),nx:0,ny:0});
+    }
+    this.turn(0,cfg);
+  }
+  turn(dt,cfg) {
+    this.speed=this.spec.enabled ? this.spec.omega*cfg.motor : 0;
+    this.angle+=dt*this.speed;
+    const cos=Math.cos(this.angle),sin=Math.sin(this.angle);
+    for(const f of this.faces) {
+      f.nx=cos*f.cos-sin*f.sin;
+      f.ny=sin*f.cos+cos*f.sin;
+    }
+  }
+  collide(b,world) {
+    const limit=b.r+this.round, d=b.x*b.x+b.y*b.y;
+    if(d<(this.apothem-limit)**2 || d>(this.r+limit)**2) return false;
+    let hit=false;
+    for(const f of this.faces) {
+      const height=b.x*f.nx+b.y*f.ny-this.apothem;
+      if(Math.abs(height)>=limit) continue;
+      const along=b.y*f.nx-b.x*f.ny;
+      const end=along-clamp(along,-this.half,this.half);
+      const d2=height*height+end*end;
+      if(d2>=limit*limit) continue;
+      const dist=Math.sqrt(d2);
+      const nx=dist?(height*f.nx-end*f.ny)/dist:-f.nx;
+      const ny=dist?(height*f.ny+end*f.nx)/dist:-f.ny;
+      // Contact is on the surface of a rotating capsule, including its rounded tips.
+      const px=b.x-nx*(dist-this.round),py=b.y-ny*(dist-this.round);
+      const vx=b.vx+this.speed*py,vy=b.vy-this.speed*px;
+      const normal=vx*nx+vy*ny;
+      const e=normal < -6 ? world.cfg.wallBounce:0;
+      if(normal<0) {
+        const jn=-(1+e)*normal*b.mass;
+        const slip=vy*nx-vx*ny-b.w*b.r;
+        const bound=world.cfg.wallFriction*jn;
+        // Cancel slip if possible, otherwise slide at the Coulomb limit.
+        const jt=clamp(-slip/(b.inv+b.r*b.r*b.invI),-bound,bound);
+        b.vx+=(nx*jn-ny*jt)*b.inv;
+        b.vy+=(ny*jn+nx*jt)*b.inv;
+        b.w-=jt*b.r*b.invI;
+        if(normal < -10) world.impact(px,py,b.color);
+      }
+      const fix=(limit-dist)*(1+e)+1e-8;
+      b.x+=nx*fix; b.y+=ny*fix;
+      hit=true;
+    }
+    return hit;
+  }
+}
+
+function collidePair(a,b,world) {
+  const dx=b.x-a.x,dy=b.y-a.y,sum=a.r+b.r;
+  const d2=dx*dx+dy*dy;
+  if(d2>=sum*sum) return false;
+  const dist=Math.sqrt(d2),nx=dist?dx/dist:1,ny=dist?dy/dist:0;
+  const vx=b.vx-a.vx,vy=b.vy-a.vy;
+  const normal=vx*nx+vy*ny, inv=a.inv+b.inv;
+  const e=normal < -6 ? world.cfg.pairBounce:0;
+  if(normal<0) {
+    const jn=-(1+e)*normal/inv;
+    // The two surfaces move oppositely for equal signed spins.
+    const slip=vy*nx-vx*ny-a.w*a.r-b.w*b.r;
+    const bound=world.cfg.pairFriction*jn;
+    const jt=clamp(-slip/(inv+a.r*a.r*a.invI+b.r*b.r*b.invI),-bound,bound);
+    const ix=nx*jn-ny*jt,iy=ny*jn+nx*jt;
+    a.vx-=a.inv*ix; a.vy-=a.inv*iy;
+    b.vx+=b.inv*ix; b.vy+=b.inv*iy;
+    a.w-=jt*a.r*a.invI; b.w-=jt*b.r*b.invI;
+    if(normal < -10) world.impact(a.x+nx*a.r,a.y+ny*a.r,b.color);
+  }
+  const fix=((sum-dist)*(1+e)+1e-8)/inv;
+  a.x-=nx*fix*a.inv; a.y-=ny*fix*a.inv;
+  b.x+=nx*fix*b.inv; b.y+=ny*fix*b.inv;
+  return true;
+}
+
+class World {
+  constructor(cfg) {
+    this.cfg=cfg;
+    this.reset();
+  }
+  reset() {
+    const c=this.cfg;
+    this.ticks=0; this.hits=0; this.flashes=[];
+    // Ring 4 is always the enclosing boundary. Keep inner motors in their slots.
+    this.rings=[0,1,2,3].filter(i=>i<c.rings-1||i===3).map(i=>new Ring(i,c));
+    this.balls=[];
+    const rng=seeded(c.seed||9);
+    for(let i=0;i<c.count;i++) {
+      const spec=c.balls[i],r=clamp(c.radius*spec.size,5,15);
+      let x,y,vx,vy;
+      if(c.seed===-1) {
+        // A row of disks and one moving striker for a momentum-transfer experiment.
+        x=(i-(c.count-1)/2)*(2*r+.2)-(i===0?38:0); y=0;
+        vx=i===0?200:0; vy=0;
+      } else if(!c.seed&&i<initial.length&&r<=10&&c.thickness<=2) {
+        [x,y,vx,vy]=initial[i];
+      } else {
+        const theta=rng()*TAU, speed=80+145*rng();
+        vx=Math.cos(theta)*speed; vy=Math.sin(theta)*speed;
+        x=y=0;
+      }
+      if(!this.free(x,y,r)) [x,y]=this.spawn(r,rng);
+      const cos=Math.cos(spec.heading*DEG),sin=Math.sin(spec.heading*DEG);
+      const b={x,y,r,vx:(vx*cos-vy*sin)*c.launch*spec.speed,vy:(vx*sin+vy*cos)*c.launch*spec.speed,
+        phase:0,w:c.spin+spec.spin,trail:[],index:i};
+      this.material(b);
+      this.balls.push(b);
+    }
+    this.minRadius=Math.min(...this.balls.map(b=>b.r));
+  }
+  material(b) {
+    const spec=this.cfg.balls[b.index];
+    b.mass=spec.mass; b.inv=1/b.mass; b.invI=2*b.inv/(b.r*b.r); b.color=spec.color;
+  }
+  free(x,y,r) {
+    if(Math.hypot(x,y)>310*Math.cos(Math.PI/this.cfg.sides)-r-this.cfg.thickness/2-1) return false;
+    for(const other of this.balls) if(Math.hypot(x-other.x,y-other.y)<other.r+r+.01) return false;
+    for(const ring of this.rings) for(const f of ring.faces){
+      const h=x*f.nx+y*f.ny-ring.apothem;
+      if(Math.abs(h)>r+ring.round+.05) continue;
+      const u=Math.max(0,Math.abs(y*f.nx-x*f.ny)-ring.half);
+      if(h*h+u*u<(r+ring.round+.05)**2)return false;
+    }
+    return true;
+  }
+  spawn(r,rng) {
+    for(let i=0;i<3000;i++) {
+      const theta=rng()*TAU, rho=Math.sqrt(rng())*Math.min(248,64+Math.floor(i/55)*42);
+      const x=rho*Math.cos(theta),y=rho*Math.sin(theta);
+      if(this.free(x,y,r))return [x,y];
+    }
+    // Fallback grid for dense configurations.
+    for(let x=-240;x<241;x+=5)for(let y=-240;y<241;y+=5) if(this.free(x,y,r))return [x,y];
+    throw new Error('No room for another ball');
+  }
+  impact(x,y,color) {
+    this.hits++;
+    if(this.cfg.impacts&&this.flashes.length<80)this.flashes.push({x,y,color,t:this.ticks});
+  }
+  step() {
+    const c=this.cfg;
+    let vmax2=0,wallSpeed=0;
+    for(const b of this.balls) vmax2=Math.max(vmax2,b.vx*b.vx+b.vy*b.vy);
+    for(const ring of this.rings)wallSpeed=Math.max(wallSpeed,Math.abs(ring.spec.omega*c.motor)*ring.r);
+    const n=Math.max(1,Math.ceil((Math.sqrt(vmax2)+wallSpeed)*H/(this.minRadius*.43)));
+    for(let i=0;i<n;i++)this.advance(H/n);
+    this.ticks++;
+    if(this.ticks%6===0) {
+      for(const b of this.balls) {
+        if(c.trails) b.trail.push([b.x,b.y]);
+        while(b.trail.length>Math.round(60*c.trailTime))b.trail.shift();
+      }
+      if(this.flashes.length) this.flashes=this.flashes.filter(f=>this.ticks-f.t<64);
+    }
+  }
+  advance(dt) {
+    const c=this.cfg;
+    for(const ring of this.rings) ring.turn(dt,c);
+    const gx=Math.sin(c.direction*DEG)*c.gravity*PX,gy=Math.cos(c.direction*DEG)*c.gravity*PX;
+    // Exact linear drag integration. The zero-drag limit is ballistic motion.
+    const travel=c.drag ? -Math.expm1(-c.drag*dt)/c.drag:dt;
+    const fall=c.drag ? (dt-travel)/c.drag:dt*dt/2;
+    const spinTravel=c.spinDrag ? -Math.expm1(-c.spinDrag*dt)/c.spinDrag:dt;
+    for(const b of this.balls) {
+      b.x+=b.vx*travel+gx*fall; b.y+=b.vy*travel+gy*fall;
+      b.vx+=travel*(gx-c.drag*b.vx); b.vy+=travel*(gy-c.drag*b.vy);
+      b.phase=(b.phase+b.w*spinTravel)%TAU;
+      b.w*=1-c.spinDrag*spinTravel;
+    }
+    for(let pass=0;pass<32;pass++) {
+      let hit=false;
+      for(let i=0;i<this.balls.length;i++) {
+        const b=this.balls[i];
+        for(const ring of this.rings)if(ring.collide(b,this))hit=true;
+        if(c.colliding)for(let j=0;j<i;j++)if(collidePair(this.balls[j],b,this))hit=true;
+      }
+      if(!hit)return;
+    }
+    // Prioritize the rigid boundary when a crowded contact chain hasn't converged.
+    const outer=this.rings[this.rings.length-1];
+    for(const b of this.balls)outer.collide(b,this);
+  }
+  readings() {
+    let energy=0,speed=0,spin=0;
+    for(const b of this.balls){
+      const v=Math.hypot(b.vx,b.vy)/PX;
+      energy+=.5*b.mass*v*v+.5*b.w*b.w/(b.invI*PX*PX);
+      speed+=v; spin+=Math.abs(b.w);
+    }
+    return {energy,speed:speed/this.balls.length,spin:spin/this.balls.length};
+  }
+}
+</script>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const icons={
+ layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+ bookmark:'<path d="M5 5q0-2 2-2h10q2 0 2 2v16l-7-4-7 4z"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
+ upload:'<path d="M12 16V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
+ camera:'<path d="M2 8q0-2 2-2h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2z"/><circle cx="12" cy="13" r="4"/>',
+ help:'<circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14m0 3h.01"/>',
+ chevron:'<path d="m6 9 6 6 6-6"/>', close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ activity:'<path d="M2 12h5l3-9 4 18 3-9h5"/>',
+ expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',
+ collapse:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
+ reset:'<path d="M3.5 10a8.7 8.7 0 1 1 1.8 8M3.5 4v6h6"/>',
+ pause:'<path d="M8.5 5v14m7-14v14" stroke-width="3.6"/>',
+ play:'<path d="M7 4 20 12 7 20Z" fill="currentColor" stroke-width="1.4"/>',
+ step:'<path d="m5 5 10 7-10 7z" fill="currentColor" stroke-width=".8"/><path d="M18 5v14" stroke-width="2.5"/>',
+ sliders:'<path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+ balls:'<circle cx="12" cy="6.5" r="4"/><circle cx="6.5" cy="16" r="4"/><circle cx="17.5" cy="16" r="4"/>',
+ polygon:'<path d="M12 2 21 7v10l-9 5-9-5V7z"/>',
+ eye:'<path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/>',
+ friction:'<path d="M3 14h18M4 20l3-3m3 3 3-3m3 3 3-3M9 5h12v6H9zM3 6h3M4 10h2"/>',
+ bounce:'<path d="M2 5Q6 6 10 17 15 3 20 9M3 21h18"/><circle cx="19" cy="8" r="2.7" fill="var(--surface)"/>',
+ orbit:'<circle cx="12" cy="12" r="7.3"/><path d="M6 8.5C-8 15 9 21 21 13c2-2 1-4-3-4"/>',
+ info:'<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5m0-9h.02"/>',
+ check:'<path d="m4 12 5 5L20 6"/>',
+ random:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01m9 9h.01M12 12h.01m4.5-4.5h.01m-9 9h.01" stroke-width="2.6"/>',
+ spin:'<path d="M20 12a8 8 0 1 1-2.6-5.9M18 2v5h-5"/><circle cx="12" cy="12" r="2"/>',
+ palette:'<path d="M12 2a10 10 0 0 0 0 20c3 0 1-3 1-4 0-4 9 .5 9-6A10 10 0 0 0 12 2Z"/><path d="M7 10h.1m4-4h.1m5 2h.1M7 15h.1" stroke-width="2.6"/>'
+};
+const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false});
+let geom={cx:0,cy:0,scale:1},dpr=1,dotPattern,aim=null,hover=-1,highlight=-1;
+function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  dpr=Math.min(Math.max(devicePixelRatio||1,1.25),2.5,3200/Math.max(w,h));
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=Math.round(23*dpr);
+  const dot=tile.getContext('2d');
+  dot.fillStyle='rgba(152,174,195,.17)';dot.beginPath();dot.arc(tile.width/2,tile.height/2,.85*dpr,0,TAU);dot.fill();
+  dotPattern=ctx.createPattern(tile,'repeat');
+  draw();
+}
+function line(x,y,u,v){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+}
+function circle(x,y,r,stroke=false){
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);stroke?ctx.stroke():ctx.fill();
+}
+function vector(x,y,dx,dy,color,width=2){
+  const d=Math.hypot(dx,dy);
+  if(d<2)return;
+  const ax=dx/d,ay=dy/d,size=Math.min(d*.45,7);
+  ctx.strokeStyle=color;ctx.lineWidth=width;
+  line(x,y,x+dx,y+dy);
+  for(const s of [-1,1])line(x+dx,y+dy,x+dx-size*(ax+s*ay*.6),y+dy-size*(ay-s*ax*.6));
+}
+function draw(){
+  const w=canvas.width,h=canvas.height,c=world.cfg;
+  const bottom=parseFloat(getComputedStyle($('stage')).getPropertyValue('--foot'))*dpr;
+  const top=bottom===0?0:Math.min(51*dpr,h*.13);
+  const scale=Math.min(w/675,(h-top-bottom)/664)*c.zoom;
+  const cx=w/2,cy=(h+top-bottom)/2;
+  if(scale<=0)return;
+  geom={cx,cy,scale};
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=c.background;ctx.fillRect(0,0,w,h);
+  if(c.grid&&dotPattern){ctx.fillStyle=dotPattern;ctx.fillRect(0,0,w,h);}
+  ctx.setTransform(scale,0,0,scale,cx,cy);
+  ctx.lineCap=ctx.lineJoin='round';
+  for(const ring of world.rings){
+    ctx.strokeStyle=ring.i===highlight?'#66e4c0':c.stroke;
+    ctx.lineWidth=Math.max(c.thickness,1/scale);
+    const a=ring.apothem,l=ring.half,f=ring.faces[0];
+    ctx.beginPath();
+    ctx.moveTo(a*f.nx+l*f.ny,a*f.ny-l*f.nx);
+    for(const face of ring.faces)ctx.lineTo(a*face.nx-l*face.ny,a*face.ny+l*face.nx);
+    if(!ring.skip)ctx.closePath();
+    ctx.stroke();
+  }
+  if(c.trails) for(const b of world.balls) {
+    const n=b.trail.length;
+    ctx.strokeStyle=b.color;
+    for(let j=1;j<n;j++) {
+      const t=j/n;
+      ctx.globalAlpha=t*t*.42;
+      ctx.lineWidth=b.r*(.15+1.22*t);
+      line(...b.trail[j-1],...b.trail[j]);
+    }
+    ctx.globalAlpha=1;
+  }
+  for(const b of world.balls) {
+    ctx.fillStyle=b.color;
+    if(c.glow){ctx.shadowColor=b.color+'60';ctx.shadowBlur=scale*b.r*1.35;}
+    circle(b.x,b.y,b.r);
+    ctx.shadowBlur=0;
+    if(c.spinMarks) {
+      ctx.fillStyle='rgba(12,18,26,.65)';
+      circle(b.x+.57*b.r*Math.cos(b.phase),b.y+.57*b.r*Math.sin(b.phase),b.r*.18);
+    }
+    if(hover===b.index||aim?.ball===b||(tab==='Balls'&&selected===b.index)) {
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5;circle(b.x,b.y,b.r+4,true);
+    }
+    if(c.vectors)vector(b.x,b.y,b.vx*.18*c.vectorScale,b.vy*.18*c.vectorScale,b.color);
+  }
+  if(c.impacts)for(const f of world.flashes) {
+    const age=(world.ticks-f.t)/64;
+    ctx.globalAlpha=clamp(1-age,0,1);ctx.strokeStyle=f.color;ctx.lineWidth=1.65;
+    circle(f.x,f.y,2+age*14,true);
+  }
+  ctx.globalAlpha=1;
+  if(c.gravityArrow)vector(0,0,Math.sin(c.direction*DEG)*c.gravity*5,Math.cos(c.direction*DEG)*c.gravity*5,'#acc5d6');
+  if(aim)vector(aim.ball.x,aim.ball.y,aim.dx,aim.dy,'#fff',2.25);
+}
+let historyData=[],lastRead=-1;
+function measurements(force=false) {
+  $('clock').textContent=clockText(world.ticks);
+  if(tab==='Balls'&&$('ballReadout')){
+    const b=world.balls[selected];
+    $('ballReadout').textContent=b.r.toFixed(1)+' px radius  ·  '+(Math.hypot(b.vx,b.vy)/PX).toFixed(1)+' m/s  ·  '+b.w.toFixed(1)+' rad/s';
+  }
+  if(!cfg.stats||(!force&&world.ticks-lastRead<30))return;
+  const m=world.readings();
+  $('energy').textContent=m.energy.toFixed(1)+' J';
+  $('speed').textContent=m.speed.toFixed(2)+' m/s';
+  $('rpm').textContent=m.spin.toFixed(1)+' rad/s';
+  $('hits').textContent=world.hits;
+  if(lastRead!==world.ticks)historyData.push(m.energy);
+  lastRead=world.ticks;
+  if(historyData.length>100)historyData.shift();
+  const plot=$('plot').getContext('2d'),max=Math.max(...historyData,1);
+  plot.clearRect(0,0,320,74);plot.beginPath();
+  historyData.forEach((sample,i)=>plot.lineTo(320-(historyData.length-i-1)*3.21,70-sample/max*64));
+  plot.strokeStyle='#66e4c0';plot.lineWidth=2.5;plot.stroke();
+  plot.lineTo(320,74);plot.lineTo(320-(historyData.length-1)*3.21,74);plot.fillStyle='#66e4c01c';plot.fill();
+}
+function clockText(ticks){
+  const tenths=Math.floor(ticks/36),fmt=x=>String(x).padStart(2,'0');
+  return fmt(Math.floor(tenths/600))+':'+fmt(Math.floor(tenths/10)%60)+'.'+tenths%10;
+}
+</script>
+<script>"use strict";
+let cfg=baseConfig(), world=new World(cfg), tab='Physics',selected=0,chosen='Balanced',changed=false;
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, rate=1, previous=null, pending=0;
+let toastTimer,idleTimer;
+const storageKey='kinetic.hexagons.v1';
+let saved=[];
+try{
+  const list=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  if(Array.isArray(list)) saved=list.filter(v=>v&&typeof v.name==='string'&&v.config);
+}catch{}
+const bounds={
+ pairFriction:[0,1.5,.01],wallFriction:[0,1.5,.01],pairBounce:[0,1,.01],wallBounce:[0,1,.01],
+ gravity:[0,30,.01],direction:[-180,180,1],drag:[0,2,.01],spinDrag:[0,4,.01],
+ count:[1,24,1],radius:[5,15,.5],launch:[0,4,.05],spin:[-50,50,.5],seed:[-1,999999,1],
+ mass:[.2,5,.05],speed:[0,3,.05],sides:[6,12,1],rings:[1,4,1],thickness:[.5,5,.25],motor:[-2,2,.05],
+ size:[.5,1.5,.05],heading:[-180,180,1],distance:[52,310,1],
+ omega:[-3,3,.05],angle:[-180,180,.5],open:[0,11,1],trailTime:[.05,2,.05],vectorScale:[.1,3,.1],zoom:[.6,1.05,.01]
+};
+function clean(source){
+  const out=baseConfig();
+  function assign(obj,data) {
+    if(!data||typeof data!=='object')return;
+    for(const key of Object.keys(obj)) {
+      if(!Object.hasOwn(data,key))continue;
+      const v=data[key],current=obj[key];
+      if(Array.isArray(current)&&Array.isArray(v))current.forEach((item,i)=>assign(item,v[i]));
+      else if(typeof current==='boolean'&&typeof v==='boolean')obj[key]=v;
+      else if(typeof current==='string'&&typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v))obj[key]=v;
+      else if(typeof current==='number'&&Number.isFinite(v)){
+        const [lo,hi,inc]=bounds[key];
+        obj[key]=Number(clamp(Math.round(v/inc)*inc,lo,hi).toFixed(4));
+      }
+    }
+  }
+  assign(out,source);
+  out.walls.forEach((r,i)=>r.open=i===3?0:Math.min(r.open,out.sides-1));
+  // Leave space for a 30-unit disk and both wall surfaces at any relative angle.
+  out.walls[3].distance=310;
+  for(let i=2;i>=0;i--)out.walls[i].distance=clamp(out.walls[i].distance,[52,102,160][i],upperRadius(out,i));
+  return out;
+}
+function upperRadius(c,i){return Math.floor(c.walls[i+1].distance*Math.cos(Math.PI/6)-36);}
+function el(type,cls='',text=''){
+  const node=document.createElement(type);node.className=cls;node.textContent=text;return node;
+}
+function action(name,symbol,fn,cls='box'){
+  const b=el('button',cls);
+  if(symbol)b.innerHTML=icon(symbol);
+  b.append(name);b.onclick=fn;return b;
+}
+function toast(message){
+  clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('show');
+  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);
+}
+function dialog(title,contents) {
+  $('dialogTitle').textContent=title;
+  $('dialogBody').replaceChildren(...contents);
+  $('dialog').showModal();
+}
+function help(){
+  const rows=[el('p','','Drag a ball to set its velocity. Release to launch it, or click it to inspect its settings. Click empty space to pause or resume.'),
+    el('p','','Friction, forces and motor speeds change live. Adjusting geometry or starting conditions restarts the run. Restart repeats the same launch.')];
+  for(const [key,value] of [['Space','Play or pause'],['R','Restart'],['.','Advance 1/60 second'],['F','Full screen'],['M','Live measurements'],['T','Motion trails'],['Esc','Close or exit full screen']]){
+    const row=el('div','hrow',value);row.append(el('kbd','',key));rows.push(row);
+  }
+  dialog('Using Kinetic',rows);
+}
+$('help').onclick=help;
+$('close').onclick=()=>$('dialog').close();
+$('dialog').onclick=e=>{if(e.target!==$('dialog')||!e.detail)return;const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close();};
+function restart(){
+  aim=null;previous=null;pending=0;lastRead=-1;historyData=[];hover=-1;
+  selected=Math.min(selected,cfg.count-1);
+  world.reset();draw();measurements(true);
+}
+function apply(data,name) {
+  cfg=clean(data);world.cfg=cfg;
+  selected=0;highlight=-1;changed=false;chosen=name;
+  $('presetName').textContent=name;setStats();restart();render();
+}
+function reset(){
+  apply(presets.Balanced,'Balanced');setRate(1);toast('Default settings restored');
+}
+function mark(){
+  if(!changed){changed=true;$('presetName').textContent='Custom';}
+}
+function adjust(kind) {
+  mark();
+  if(kind==='reset'||kind==='shape')restart();
+  else {
+    for(const b of world.balls)world.material(b);
+    if(!cfg.trails)for(const b of world.balls)b.trail.length=0;
+    setStats();draw();measurements(true);
+  }
+}
+function setStats(){
+  $('meters').hidden=!cfg.stats;
+  $('stats').setAttribute('aria-pressed',String(cfg.stats));
+}
+function changeStat(){
+  cfg.stats=!cfg.stats;adjust();if(tab==='View')render(true);
+}
+$('stats').onclick=changeStat;
+function group(title,symbol,details=''){
+  const g=el('section','group'), row=el('div','group-title');
+  row.innerHTML=icon(symbol);row.append(el('h2','',title));
+  if(details) {
+    const b=action('','info',()=>dialog(title,details.split('|').map(s=>el('p','',s))),'info');
+    b.setAttribute('aria-label','About '+title);b.title=details.replaceAll('|',' ');row.append(b);
+  }
+  g.append(row);$('panel').append(g);return g;
+}
+function hint(parent,text){parent.append(el('p','hint',text));}
+function slider(g,key,name,obj=cfg,unit='',kind='live',opts={}) {
+  const [lo,hi,step]=opts.range||bounds[key],dp=opts.dp??(step===1?0:2);
+  const id=opts.id||key;
+  const row=el('div','setting'),head=el('div','setting-title'),label=el('label','',name);
+  const field=el('div','number'),n=el('input'),s=el('input');
+  label.htmlFor=id;field.append(n);if(unit)field.append(el('small','',unit));
+  Object.assign(s,{type:'range',id,min:lo,max:hi,step,value:obj[key]});
+  s.setAttribute('aria-label',g.querySelector('h2').textContent+' '+name);
+  Object.assign(n,{type:'number',id:id+'Value',min:lo,max:hi,step,value:obj[key].toFixed(dp)});
+  n.setAttribute('aria-label',name+' value'+(unit?' in '+unit:''));
+  n.style.width=Math.max(4.3,Math.max(lo.toFixed(dp).length,hi.toFixed(dp).length)+.25)+'ch';
+  function reflect(){
+    const val=obj[key];
+    n.value=val.toFixed(dp);s.value=val;
+    s.style.setProperty('--p',((val-lo)/(hi-lo||1))*100+'%');
+    s.setAttribute('aria-valuetext',n.value+' '+unit);
+  }
+  function update(v){
+    if(!Number.isFinite(v)){reflect();return;}
+    obj[key]=Number(clamp(lo+Math.round((v-lo)/step)*step,lo,hi).toFixed(4));
+    if(key==='sides')for(const r of cfg.walls)r.open=Math.min(r.open,cfg.sides-1);
+    if(key==='count'||key==='radius'||key==='rings')if(cfg.seed===-1)cfg.seed=0;
+    reflect();adjust(kind);
+  }
+  s.oninput=()=>update(s.valueAsNumber);
+  s.onchange=()=>{
+    if(kind==='shape'){
+      const focus=s.matches(':focus-visible');render(true);
+      if(focus)$(id)?.focus({preventScroll:true});
+    }
+  };
+  n.onchange=()=>{update(n.valueAsNumber);if(kind==='shape')render(true);};
+  n.onkeydown=e=>{if(e.key==='Enter')n.blur();if(e.key==='Escape'){reflect();n.blur();}};
+  n.onfocus=()=>n.select();
+  reflect();head.append(label,field);row.append(head,s);g.append(row);return row;
+}
+function option(g,key,name,obj=cfg,kind='live',id=key) {
+  const row=el('div','hrow'),label=el('label','',name),i=el('input');
+  i.id=id;label.htmlFor=id;
+  if(typeof obj[key]==='boolean'){i.type='checkbox';i.checked=obj[key];}
+  else{i.type='color';i.value=obj[key];}
+  i.oninput=()=>{
+    obj[key]=i.type==='checkbox'?i.checked:i.value;
+    if(key==='color')$('ball'+selected)?.style.setProperty('--dot',i.value);
+    adjust(kind);
+  };
+  row.append(label,i);g.append(row);
+}
+function physicsPanel(){
+  const f=group('Friction','friction','Friction opposes sliding at a contact and transfers motion between translation and spin. These are dimensionless Coulomb coefficients. Zero means perfectly smooth surfaces.|Ball to ball controls the grip between two balls. Ball to wall controls grip against a moving edge. At high grip the surfaces can roll together without slipping. Raising friction further then has no effect.');
+  slider(f,'pairFriction','Ball to ball');
+  slider(f,'wallFriction','Ball to wall');
+  const r=group('Restitution','bounce','Restitution sets how much of the closing speed is recovered along the contact normal. Zero gives no rebound and one gives an elastic rebound.|A moving wall can add or remove energy. Its motor keeps a constant angular velocity through every impact.');
+  slider(r,'pairBounce','Ball to ball');
+  slider(r,'wallBounce','Ball to wall');
+  const env=group('Environment','orbit','Gravity points down at 0°, right at 90° and up at 180°. Air drag reduces linear velocity and spin damping reduces angular velocity. Both rates are exponential in time.');
+  slider(env,'gravity','Gravity',cfg,'m/s²');
+  slider(env,'direction','Gravity direction',cfg,'°');
+  slider(env,'drag','Air drag',cfg,'s⁻¹');
+  slider(env,'spinDrag','Spin damping',cfg,'s⁻¹');
+}
+function ballPanel(){
+  const g=group('Ball setup','balls','Changing the number of balls, radius or launch settings restarts the run. Shuffle creates another repeatable initial arrangement. Turning off mutual collisions lets balls pass through one another.');
+  slider(g,'count','Ball count',cfg,'','shape');
+  slider(g,'radius','Radius',cfg,'px','reset',{dp:1});
+  option(g,'colliding','Ball collisions');
+  const l=group('Launch','random');
+  slider(l,'launch','Initial speed',cfg,'×','reset');
+  slider(l,'spin','Initial spin',cfg,'rad/s','reset',{dp:1});
+  l.append(action('Shuffle launch','random',()=>{cfg.seed=1+Math.floor(Math.random()*999999);adjust('reset');toast('New starting positions');}));
+  const b=group('Individual ball','spin','Select a color or click a ball on the canvas. Set its mass and color live. Speed scales the initial velocity, and extra spin adds to the common starting spin. Positive spin is clockwise.|All balls use solid disk inertia. Mass matters when balls of different masses collide.');
+  const chips=el('div','chips');
+  for(let i=0;i<cfg.count;i++){
+    const btn=action('','',()=>{selected=i;render(true);draw();},'');
+    btn.style.setProperty('--dot',cfg.balls[i].color);
+    btn.id='ball'+i;btn.title='Ball '+(i+1);btn.setAttribute('aria-label',btn.title);
+    btn.setAttribute('aria-pressed',String(selected===i));chips.append(btn);
+  }
+  b.append(chips);
+  const spec=cfg.balls[selected];
+  option(b,'color','Ball '+(selected+1)+' color',spec);
+  b.append(el('p','hint',''));
+  b.lastChild.id='ballReadout';
+  slider(b,'mass','Mass',spec,'kg');
+  slider(b,'size','Size multiplier',spec,'×','reset');
+  slider(b,'speed','Speed multiplier',spec,'×','reset',{id:'ballSpeed'});
+  slider(b,'heading','Launch rotation',spec,'°','reset');
+  slider(b,'spin','Extra spin',spec,'rad/s','reset',{id:'ballSpin',dp:1});
+  hint(b,'Each radius stays between 5 and 15 px. Launch rotation is relative to the original direction.');
+}
+function wallPanel(){
+  const g=group('Wall geometry','polygon','Walls are concentric regular polygons. The outermost wall stays closed. Geometry changes restart the simulation. Six or more sides keep the gaps between walls wide enough for the largest ball.');
+  slider(g,'rings','Wall count',cfg,'','shape');
+  slider(g,'sides','Sides per wall',cfg,'','shape');
+  slider(g,'thickness','Thickness',cfg,'px','reset');
+  const m=group('Motors','spin','Each motor holds its angular velocity even during a collision. Multiply each individual rate by the common speed multiplier. Negative rates reverse direction. Set the multiplier to zero to freeze every wall.');
+  slider(m,'motor','Speed multiplier',cfg,'×');
+  hint(m,'Positive speeds turn clockwise. Hover over a wall’s controls to highlight it.');
+  for(const [index,r] of world.rings.entries()){
+    const i=r.i, spec=cfg.walls[i];
+    const w=group(i===3?'Outer wall':index===0?'Inner wall':'Wall '+(index+1),'polygon');
+    w.onpointerenter=()=>{highlight=i;draw();};w.onpointerleave=()=>{highlight=-1;draw();};
+    option(w,'enabled','Motor on',spec,'live','enabled'+i);
+    slider(w,'omega','Angular speed',spec,'rad/s','live',{id:'omega'+i});
+    slider(w,'angle','Starting angle',spec,'°','reset',{id:'angle'+i,dp:1});
+    if(i!==3) {
+      slider(w,'open','Open sides',spec,'','reset',{id:'open'+i,range:[0,cfg.sides-1,1]});
+      const lower=i?Math.ceil((cfg.walls[i-1].distance+36)/Math.cos(Math.PI/6)):52;
+      slider(w,'distance','Wall radius',spec,'px','shape',{id:'distance'+i,range:[lower,upperRadius(cfg,i),1]});
+    }
+  }
+}
+function viewPanel(){
+  const v=group('Motion','activity','A dot on each ball makes its rotation visible. Velocity arrows show instantaneous direction and relative speed. Use live measurements to inspect kinetic energy including rotation, mean speed, mean absolute spin and the number of impacts.');
+  option(v,'spinMarks','Spin markers');
+  option(v,'trails','Motion trails');
+  slider(v,'trailTime','Trail length',cfg,'s');
+  option(v,'vectors','Velocity arrows');
+  slider(v,'vectorScale','Arrow scale',cfg,'×');
+  option(v,'gravityArrow','Gravity arrow');
+  option(v,'impacts','Impact flashes');
+  option(v,'stats','Live measurements',cfg,'live','showStats');
+  const g=group('Appearance','palette');
+  option(g,'grid','Dot grid');option(g,'glow','Ball glow');
+  option(g,'background','Background');option(g,'stroke','Wall color');
+  slider(g,'zoom','Scene scale',cfg,'×');
+  g.append(action('Save image','camera',snapshot));
+}
+function render(keep=false){
+  const panel=$('panel'),offset=keep?panel.scrollTop:0;
+  highlight=-1;
+  panel.replaceChildren();
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(tab===b.dataset.tab));
+  ({Physics:physicsPanel,Balls:ballPanel,Walls:wallPanel,View:viewPanel})[tab]();
+  panel.append(action('Reset all','reset',reset,'box mobile-reset'));
+  panel.scrollTop=offset;draw();measurements(true);
+}
+for(const b of $('tabs').children)b.onclick=()=>{tab=b.dataset.tab;render();};
+$('reset').onclick=reset;
+function closeMenus(){
+  $('presetMenu').hidden=$('fileMenu').hidden=true;
+  $('presets').setAttribute('aria-expanded','false');
+  $('files').setAttribute('aria-expanded','false');
+}
+function menu(button,target) {
+  $('toast').classList.remove('show');
+  const next=$(target).hidden;closeMenus();
+  if(next){
+    if(target==='presetMenu')listPresets();
+    $(target).hidden=false;$(button).setAttribute('aria-expanded','true');
+  }
+}
+$('presets').onclick=()=>menu('presets','presetMenu');
+$('files').onclick=()=>menu('files','fileMenu');
+document.addEventListener('click',e=>{if(!e.target.closest('.menu-anchor'))closeMenus();});
+function persist(next){
+  try{localStorage.setItem(storageKey,JSON.stringify(next));saved=next;return true;}
+  catch{toast('Storage unavailable. Export settings to keep a copy.');return false;}
+}
+function listPresets() {
+  const menu=$('presetMenu');menu.replaceChildren();
+  function item(name,data,own=false) {
+    const row=el('div','menu-item');
+    const btn=action('','',()=>{closeMenus();apply(data,name);},'');
+    btn.append(el('span','',name));
+    const active=!changed&&name===chosen;
+    btn.setAttribute('aria-pressed',String(active));
+    if(active)btn.insertAdjacentHTML('beforeend',icon('check'));
+    row.append(btn);
+    if(own){
+      const remove=action('','close',()=>{
+        closeMenus();
+        const actions=el('div','actions');
+        actions.append(action('Cancel','',()=>$('dialog').close()),action('Remove','',()=>{
+          $('dialog').close();if(persist(saved.filter(v=>v.name!==name))) {
+            if(chosen===name)mark();toast('Preset removed');
+          }
+        },'primary'));
+        dialog('Remove preset?', [el('p','','Remove “'+name+'” from this browser?'),actions]);
+      },'remove');
+      remove.setAttribute('aria-label','Remove '+name);row.append(remove);
+    }
+    menu.append(row);
+  }
+  menu.append(el('h3','','Built-in presets'));
+  for(const [name,data] of Object.entries(presets))item(name,data);
+  if(saved.length)menu.append(el('h3','mine','Saved on this device'));
+  for(const v of saved)item(v.name,v.config,true);
+}
+$('save').onclick=()=>{
+  const form=el('form'),label=el('label','','Preset name'),name=el('input');
+  name.maxLength=38;name.required=true;
+  name.value='Experiment '+(saved.length+1);label.append(name);
+  const actions=el('div','actions'),cancel=action('Cancel','',()=>$('dialog').close());
+  cancel.type='button';const save=el('button','primary','Save preset');
+  name.oninput=()=>{
+    name.setCustomValidity('');
+    save.textContent=saved.some(v=>v.name===name.value.trim())?'Replace preset':'Save preset';
+  };
+  actions.append(cancel,save);
+  form.append(label,el('p','hint','Saves the settings and launch conditions in this browser.'),actions);
+  form.onsubmit=e=>{
+    e.preventDefault();const value=name.value.trim();
+    if(!value||Object.hasOwn(presets,value)||value==='Custom'){
+      name.setCustomValidity('Choose another preset name.');name.reportValidity();return;
+    }
+    $('dialog').close();
+    if(persist([{name:value,config:clean(cfg)},...saved.filter(v=>v.name!==value)])){
+      chosen=value;changed=false;$('presetName').textContent=value;toast('Preset saved');
+    }
+  };
+  dialog('Save preset',[form]);name.focus();name.select();name.oninput();
+};
+function download(blob,filename){
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function snapshot(){
+  closeMenus();draw();canvas.toBlob(blob=>{if(blob)download(blob,'kinetic.png');});
+}
+$('snapshot').onclick=snapshot;
+$('export').onclick=()=>{
+  closeMenus();
+  const data=JSON.stringify({kinetic:1,config:cfg},null,2);
+  download(new Blob([data],{type:'application/json'}),'kinetic-settings.json');
+};
+$('import').onclick=()=>{closeMenus();$('jsonFile').click();};
+$('jsonFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    if(file.size>128000)throw Error();
+    const data=JSON.parse(await file.text());
+    if(data?.kinetic!==1||!Array.isArray(data.config?.walls)||!Array.isArray(data.config?.balls))throw Error();
+    apply(data.config,'Imported');toast('Settings imported');
+  }catch{toast('Choose a valid Kinetic settings file.');}
+};
+function setRate(value){
+  rate=value;
+  for(const b of $('rates').children)b.setAttribute('aria-pressed',String(+b.dataset.rate===rate));
+}
+for(const b of $('rates').children)b.onclick=()=>setRate(+b.dataset.rate);
+function reveal(){
+  document.body.classList.remove('idle');clearTimeout(idleTimer);
+  if(playing&&document.body.classList.contains('focus'))idleTimer=setTimeout(()=>{
+    if(!$('transport').matches(':hover')&&!aim&&!document.querySelector('#stage :focus-visible'))document.body.classList.add('idle');
+  },2200);
+}
+function run(on){
+  playing=on;previous=null;
+  $('state').textContent=on?'Running':'Paused';
+  document.body.classList.toggle('paused',!on);
+  $('play').innerHTML=icon(on?'pause':'play');
+  const label=on?'Pause':'Play';
+  $('play').setAttribute('aria-label',label);$('play').title=label+' (Space)';reveal();
+}
+$('play').onclick=()=>run(!playing);
+$('restart').onclick=restart;
+$('step').onclick=()=>{
+  run(false);pending=0;
+  for(let i=0;i<6;i++)world.step();
+  draw();measurements(true);
+};
+function focusMode(on) {
+  document.body.classList.toggle('focus',on);
+  $('expand').innerHTML=icon(on?'collapse':'expand');
+  const label=on?'Exit full screen':'Full screen';
+  $('expand').title=label+' (F)';$('expand').setAttribute('aria-label',label);
+  reveal();resize();
+}
+$('expand').onclick=async()=>{
+  const on=!document.body.classList.contains('focus');
+  focusMode(on);
+  try{
+    if(on&&document.fullscreenEnabled)await document.documentElement.requestFullscreen();
+    else if(document.fullscreenElement)await document.exitFullscreen();
+  }catch{} // Embedded browsers can still use the distraction-free layout.
+};
+document.addEventListener('fullscreenchange',()=>focusMode(!!document.fullscreenElement));
+$('stage').addEventListener('pointermove',reveal);
+$('stage').addEventListener('focusin',reveal);
+function position(e){
+  const rect=canvas.getBoundingClientRect();
+  return {x:((e.clientX-rect.left)*canvas.width/rect.width-geom.cx)/geom.scale,
+    y:((e.clientY-rect.top)*canvas.height/rect.height-geom.cy)/geom.scale};
+}
+function pick(e){
+  const p=position(e);let best=-1,dist=Infinity;
+  for(const b of world.balls){
+    const d=Math.hypot(p.x-b.x,p.y-b.y);
+    if(d<dist&&d<=Math.max(b.r+3,(e.pointerType==='touch'?18:10)*dpr/geom.scale)){best=b.index;dist=d;}
+  }
+  return best;
+}
+let press=null;
+canvas.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  if(!$('fileMenu').hidden||!$('presetMenu').hidden){closeMenus();return;}
+  if(e.pointerType==='touch'&&document.body.classList.contains('idle')){reveal();return;}
+  canvas.setPointerCapture(e.pointerId);
+  press={id:e.pointerId,x:e.clientX,y:e.clientY};
+  const index=pick(e);
+  if(index!==-1){
+    aim={ball:world.balls[index],dx:0,dy:0,origin:position(e)};
+    hover=index;canvas.style.cursor='crosshair';draw();
+  }
+};
+function aimAt(e){
+  const p=position(e),x=p.x-aim.origin.x,y=p.y-aim.origin.y;
+  const ratio=Math.min(1,180/(Math.hypot(x,y)||1));
+  aim.dx=x*ratio;aim.dy=y*ratio;
+}
+canvas.onpointermove=e=>{
+  if(!e.isPrimary)return;
+  if(aim){aimAt(e);draw();}
+  else {
+    const index=pick(e);
+    if(index!==hover){hover=index;canvas.style.cursor=index===-1?'':'grab';draw();}
+  }
+};
+canvas.onpointerup=e=>{
+  if(press?.id!==e.pointerId)return;
+  const moved=Math.hypot(press.x-e.clientX,press.y-e.clientY)>4;
+  if(aim){
+    aimAt(e);
+    selected=aim.ball.index;
+    if(moved){aim.ball.vx=aim.dx*4;aim.ball.vy=aim.dy*4;aim.ball.trail=[];}
+    else if(!document.body.classList.contains('focus')){
+      tab='Balls';render();$('panel').scrollTop=$('panel').scrollHeight;
+    }
+    aim=null;previous=null;hover=-1;canvas.style.cursor='';draw();measurements(true);
+  }else if(!moved)run(!playing);
+  press=null;reveal();
+};
+canvas.onpointercancel=()=>{aim=null;press=null;previous=null;hover=-1;canvas.style.cursor='';draw();};
+canvas.onpointerleave=()=>{if(!aim){hover=-1;canvas.style.cursor='';draw();}};
+document.addEventListener('keydown',e=>{
+  if($('dialog').open||e.metaKey||e.ctrlKey||e.altKey)return;
+  const key=e.key.toLowerCase();
+  if(key==='escape'){
+    if(aim)canvas.onpointercancel();
+    else if(document.body.classList.contains('focus'))$('expand').click();
+    else closeMenus();
+    return;
+  }
+  if(e.target.matches('input[type=number],input[type=text],select')||aim)return;
+  if(key===' '&&e.target.matches('input[type=checkbox],button:focus-visible'))return;
+  if(e.repeat&&key!=='.')return;
+  if(key===' '){e.preventDefault();run(!playing);}
+  else if(key==='r')restart();
+  else if(key==='.')$('step').click();
+  else if(key==='f')$('expand').click();
+  else if(key==='m')changeStat();
+  else if(key==='t'){cfg.trails=!cfg.trails;adjust();if(tab==='View')render(true);}
+  else if(key==='?')help();
+});
+function frame(t){
+  if(playing&&!aim&&previous!==null){
+    pending+=Math.max(0,Math.min(.12,(t-previous)/1000))*rate;
+    while(pending>=H){world.step();pending-=H;}
+    draw();measurements();
+  }
+  previous=t;requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>previous=null);
+new ResizeObserver(resize).observe(canvas);
+window.addEventListener('resize',resize);
+resize();render();measurements(true);run(playing);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

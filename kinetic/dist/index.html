@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101316">
+<title>Kinetic · Physics sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M29 12V24L16 31 3 24V8L16 1 24 5M23 13V20L16 24 9 20V12L16 8' fill='none' stroke='%235ae2bf' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" aria-hidden="true" viewBox="0 0 36 38">
+    <path d="M32 15v12L18 35 4 27V11l14-8 8 4M25 16v7l-7 4-7-4v-8l7-4 3 1.7"/><circle cx="31.5" cy="10" r="2.9"/></svg>Kinetic</div>
+  <span class="subtitle">Physics sandbox</span>
+  <div class="header-actions">
+    <div class="menu-anchor"><button class="box" id="presets" aria-haspopup="true" aria-expanded="false" title="Choose preset"><i data-icon="layers"></i><span id="presetName">Balanced</span><i data-icon="chevron"></i></button>
+      <div id="presetMenu" class="menu" hidden></div>
+    </div>
+    <button class="box" id="save" title="Save preset" aria-label="Save preset"><i data-icon="bookmark"></i><span>Save preset</span></button>
+    <div class="menu-anchor"><button class="plain" id="files" aria-label="Import or export" aria-haspopup="true" aria-expanded="false" title="Import or export"><i data-icon="download"></i></button>
+      <div id="fileMenu" class="menu" hidden>
+        <button id="snapshot"><i data-icon="camera"></i>Save image</button>
+        <button id="export"><i data-icon="download"></i>Export settings</button>
+        <button id="import"><i data-icon="upload"></i>Import settings</button>
+      </div>
+    </div>
+    <input type="file" hidden accept="application/json,.json" id="jsonFile">
+    <button id="help" class="plain" title="Help & shortcuts (?)" aria-label="Help and shortcuts"><i data-icon="help"></i></button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Simulation">
+    <canvas id="scene" aria-label="Balls bouncing inside rotating polygon walls. Drag a ball in the direction you want to launch it."></canvas>
+    <div class="stage-top">
+      <div class="status"><span id="state">Running</span><span id="clock">00:00.0</span></div>
+      <div class="stage-actions">
+        <button class="plain" id="stats" title="Live measurements (M)" aria-label="Live measurements" aria-pressed="false"><i data-icon="activity"></i></button>
+        <button class="plain" id="expand" title="Full screen (F)" aria-label="Full screen"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div id="meters" hidden>
+      <div><span>Kinetic energy</span><strong id="energy"></strong></div>
+      <canvas id="plot" width="320" height="74" aria-label="Recent kinetic energy"></canvas>
+      <div><span>Mean speed</span><strong id="speed"></strong></div>
+      <div><span>Mean spin</span><strong id="rpm"></strong></div>
+      <div><span>Impacts</span><strong id="hits"></strong></div>
+    </div>
+    <div id="transport" role="group" aria-label="Playback controls">
+      <button id="restart" aria-label="Restart" title="Restart (R)" class="plain"><i data-icon="reset"></i></button>
+      <button id="play" aria-label="Pause" title="Pause (Space)"><i data-icon="pause"></i></button>
+      <button id="step" aria-label="Step forward" title="Step forward (.)" class="plain"><i data-icon="step"></i></button>
+      <span class="rule"></span>
+      <div id="rates" aria-label="Playback speed">
+        <button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="2">2×</button>
+      </div>
+    </div>
+  </section>
+  <aside aria-label="Controls">
+    <div class="control-head"><h1>Controls</h1><button id="reset" class="text"><i data-icon="reset"></i>Reset all</button></div>
+    <nav id="tabs" aria-label="Settings category">
+      <button data-tab="Physics" aria-pressed="true"><i data-icon="sliders"></i>Physics</button>
+      <button data-tab="Balls"><i data-icon="balls"></i>Balls</button>
+      <button data-tab="Walls"><i data-icon="polygon"></i>Walls</button>
+      <button data-tab="View"><i data-icon="eye"></i>View</button>
+    </nav>
+    <div id="panel" tabindex="0" aria-label="Settings"></div>
+  </aside>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close" class="plain"><i data-icon="close"></i></button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="physics.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
